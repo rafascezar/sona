@@ -218,7 +218,7 @@ async function credentialFor(env, store, prefix, provider) {
   return app ? {...app, source: 'app'} : null;
 }
 
-const missingKey = provider => json({error: `Add a ${NAMES[provider]} key in Voices to use these voices.`}, 428);
+const missingKey = provider => json({error: `Add ${/^[AEIOU]/.test(NAMES[provider]) ? 'an' : 'a'} ${NAMES[provider]} key in Voices to use these voices.`}, 428);
 
 export async function voiceRoute(request, env, ctx, {prefix, store, url}) {
   const path = url.pathname, method = request.method;

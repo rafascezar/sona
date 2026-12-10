@@ -116,3 +116,7 @@
 .voice-preview{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:50%;background:#ffffff0b;color:var(--text)}
 .voice-preview:hover{background:#ffffff18}
 .voice-preview .icon{width:16px;height:16px}
+@keyframes play-pulse{0%{box-shadow:0 0 0 0 #f0eee7a6}70%{box-shadow:0 0 0 12px #f0eee700}100%{box-shadow:0 0 0 0 #f0eee700}}
+[data-action="toggle"].is-loading{animation:play-pulse 1.2s cubic-bezier(.2,.7,.2,1) infinite;border-radius:50%}
+.mini .icon-button.is-loading{background:#ffffff14}
+@media(prefers-reduced-motion:reduce){[data-action="toggle"].is-loading{animation:none;box-shadow:0 0 0 3px #f0eee766}}
