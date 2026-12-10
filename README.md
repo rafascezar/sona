@@ -20,12 +20,12 @@ The current app uses the original vanilla JavaScript interface, bundled into a C
 
 Sona supports:
 
-- Browser/device speech as a local fallback.
-- Google Cloud Chirp 3 HD through the companion Lire service and its shared quota.
-- Azure Neural voices with a user-provided key or server-side runtime credentials.
-- ElevenLabs with a user-provided key or server-side runtime credentials.
+- On-device voices (Web Speech) — free, offline, always available.
+- Google Cloud Text-to-Speech (Chirp 3 HD), called directly.
+- Azure Neural voices.
+- ElevenLabs.
 
-Provider credentials are validated on the server and stored in private per-user storage. They are never returned to the browser or written to `localStorage`. Generated audio is cached by provider, voice, and content so repeat listens can reuse it.
+Each cloud provider uses the app's own key from the Worker environment. A signed-in reader can save their own key for a provider in Voices; it then takes precedence for them. Keys are checked with the provider, kept only on the server, and never returned to the browser or written to `localStorage`. Generated audio is cached by provider, voice, model and passage so replays use no extra quota.
 
 ## Project structure
 
@@ -61,7 +61,7 @@ Requirements:
 - Node.js 24
 - npm
 
-Install dependencies, build, and run the test suite:
+Install dependencies, build, and run the test suite. For local narration, copy `.dev.vars.example` to `.dev.vars` and add any provider keys; the preview runs as a single private owner.
 
 ```bash
 npm ci
@@ -84,6 +84,10 @@ The build produces a deployable Cloudflare Worker at `dist/server/index.js`. Gen
 
 ## Deployment
 
-Hosting configuration lives in `.openai/hosting.json`. The source repository connected to OpenAI Sites remains the deployment source of record; this GitHub repository is the public project mirror.
+Sona deploys to Cloudflare Workers with `wrangler deploy`; configuration lives in `wrangler.toml` (R2 bucket `BUCKET` for library sync, saved keys and cached audio).
 
-Do not commit API keys or provider credentials. Runtime secrets belong in the hosting environment.
+- Add app voice keys as secrets: `wrangler secret put GOOGLE_TTS_API_KEY`, `AZURE_TTS_KEY`, `ELEVENLABS_API_KEY` (and set `AZURE_TTS_REGION`).
+- Put the site behind Cloudflare Access and set `CF_ACCESS_TEAM_DOMAIN` and `CF_ACCESS_AUD`, so Sona can verify who is signed in. Cloud voices and sync are refused without a verified reader, which keeps the app's keys from being used by anyone on the internet.
+- For a personal, single-reader deployment that is fully behind Access, `SONA_SINGLE_USER=1` treats every request as one owner.
+
+Do not commit API keys or provider credentials. Runtime secrets belong in the hosting environment or the git-ignored `.dev.vars`.

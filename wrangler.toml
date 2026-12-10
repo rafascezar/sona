@@ -1,0 +1,27 @@
+name = "sona"
+main = "dist/server/index.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[build]
+command = "npm run build"
+
+# Private library sync, saved voice keys and cached narration audio.
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "sona-library"
+
+[vars]
+AZURE_TTS_REGION = "eastus"
+# Sign-in: put the site behind Cloudflare Access, then set these two so Sona
+# can verify who is asking. Find both in Zero Trust → Access → Applications.
+# CF_ACCESS_TEAM_DOMAIN = "your-team.cloudflareaccess.com"
+# CF_ACCESS_AUD = "application-audience-tag"
+#
+# Personal use only, with the whole site behind Access: treat every request as one owner.
+# SONA_SINGLE_USER = "1"
+
+# App voice keys are secrets, never vars:
+#   wrangler secret put GOOGLE_TTS_API_KEY
+#   wrangler secret put AZURE_TTS_KEY
+#   wrangler secret put ELEVENLABS_API_KEY

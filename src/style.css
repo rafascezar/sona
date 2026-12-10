@@ -105,3 +105,14 @@
 .voice-fav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6}
 .voice-fav:hover{color:var(--text);background:#ffffff0d}
 .voice-fav.on{color:var(--text)}.voice-fav.on svg{fill:currentColor}
+.provider-status.off{color:#e0b27a}.provider-status.off i{background:#e0b27a}
+.voice-key-form{margin-top:6px}
+.voice-key-form .field-label:first-child{margin-top:6px}
+.voice-key-actions{display:flex;align-items:center;gap:16px;margin-top:4px}
+.voice-connect-panel .voice-key-form .field-help{margin:10px 0 18px}
+.voice-key-footer{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:22px;padding:16px 18px;border-radius:18px;background:#ffffff06;border:1px solid var(--line);font-size:13px;color:var(--muted)}
+.voice-key-footer .text-button{color:var(--text);font-size:13px}
+.voice-key-footer .voice-key-form{flex-basis:100%}
+.voice-preview{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:50%;background:#ffffff0b;color:var(--text)}
+.voice-preview:hover{background:#ffffff18}
+.voice-preview .icon{width:16px;height:16px}

@@ -1,46 +1,161 @@
-import{validArticle,sentences}from'./core.js';
-const privateHeaders={'Cache-Control':'private, no-store'};
-const json=(v,status=200)=>Response.json(v,{status,headers:privateHeaders});
-export function mergeStates(local,remote){const map=new Map();const deleted={...(remote.deleted||{})};for(const[id,at]of Object.entries(local.deleted||{}))deleted[id]=Math.max(deleted[id]||0,Number(at)||0);for(const a of [...(remote.articles||[]),...(local.articles||[])]){if(!validArticle(a)||!a.id)continue;if((deleted[a.id]||0)>=(a.updatedAt||a.added||1))continue;const old=map.get(a.id);if(!old||(a.updatedAt||a.added||0)>=(old.updatedAt||old.added||0))map.set(a.id,a)}const recent=(local.updatedAt||0)>=(remote.updatedAt||0)?local:remote;return {...remote,...recent,articles:[...map.values()].sort((a,b)=>(b.added||0)-(a.added||0)),queue:[...new Set(recent.queue||[])].filter(id=>map.has(id)),deleted,updatedAt:Math.max(local.updatedAt||0,remote.updatedAt||0)}}
-function cleanState(data){if(!data||!Array.isArray(data.articles)||data.articles.length>500)throw new Error('Library is invalid or exceeds 500 articles.');for(const a of data.articles){if(!validArticle(a)||typeof a.id!=='string'||a.id.length>100||a.text.length>150000||a.title.length>250)throw new Error('Invalid article.');}return {articles:data.articles,queue:Array.isArray(data.queue)?data.queue.filter(x=>typeof x==='string'):[],currentId:typeof data.currentId==='string'?data.currentId:null,rate:Math.min(2,Math.max(.75,Number(data.rate)||1)),voiceURI:typeof data.voiceURI==='string'?data.voiceURI:'',elevenVoice:typeof data.elevenVoice==='string'?data.elevenVoice:'',elevenModel:typeof data.elevenModel==='string'?data.elevenModel:'',googleVoice:typeof data.googleVoice==='string'?data.googleVoice:'',azureVoice:typeof data.azureVoice==='string'?data.azureVoice:'',autoplay:data.autoplay!==false,deleted:data.deleted&&typeof data.deleted==='object'?data.deleted:{},updatedAt:Number(data.updatedAt)||Date.now()}}
-export function speechChunk(article,start){const ss=sentences(article.text);const from=Math.max(0,Math.min(Number(start)||0,ss.length-1));let end=from,text='';while(end<ss.length&&(text.length<700||end===from)){const next=ss[end];if(text.length&&text.length+next.length>1600)break;text+=(text?' ':'')+next;end++}if(text.length>8000)throw new Error('This passage is too long to narrate. Split it into shorter sentences.');return {text,start:from,end,total:ss.length,previous:ss.slice(Math.max(0,from-2),from).join(' ').slice(-500),next:ss.slice(end,end+2).join(' ').slice(0,500)}}
-async function hash(s){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(n=>n.toString(16).padStart(2,'0')).join('')}
-async function elevenKey(env,prefix){if(env.ELEVENLABS_API_KEY)return env.ELEVENLABS_API_KEY;const file=await env.BUCKET.get(prefix+'eleven-credential.json');return file?(await file.json()).key:null}
-async function elevenFetch(key,path,options={}){return fetch('https://api.elevenlabs.io'+path,{...options,headers:{'xi-api-key':key,...options.headers},signal:AbortSignal.timeout(40000)})}
-async function providerError(response){let message;try{const x=await response.json();message=x.detail?.message||x.detail?.status||x.error?.message}catch{}if(response.status===401||response.status===403)return 'ElevenLabs rejected this key or its permissions. Connect a key with Voices read, Models read and Text to Speech access.';if(response.status===429)return 'ElevenLabs is busy or your account has reached its quota. Please try again shortly.';return message||'ElevenLabs could not complete the request.'}
-const FREE_PROVIDERS=['google','azure'];
-const LIRE_ORIGIN='https://lire-rafa.orafacezar.chatgpt.site';
-async function lireFetch(inbound,path,env,init={}){const headers=new Headers(init.headers||{}),owner=inbound.headers.get('oai-authenticated-user-id')||'';headers.set('oai-authenticated-user-id',owner);const email=inbound.headers.get('oai-authenticated-user-email');if(email){headers.set('oai-authenticated-user-email',email);headers.set('x-lire-owner-email',email)}if(env.LIRE_TTS_BRIDGE_TOKEN){headers.set('Authorization','Bearer '+env.LIRE_TTS_BRIDGE_TOKEN);headers.set('x-lire-owner-id',owner)}if(init.method==='POST'){headers.set('Origin',LIRE_ORIGIN);headers.set('Content-Type','application/json')}return fetch(LIRE_ORIGIN+path,{...init,headers,signal:AbortSignal.timeout(30000)})}
-function audioMime(bytes){if(bytes.length>=3&&bytes[0]===73&&bytes[1]===68&&bytes[2]===51)return'audio/mpeg';if(bytes.length>=2&&bytes[0]===255&&(bytes[1]&224)===224)return'audio/mpeg';if(bytes.length>=12&&String.fromCharCode(...bytes.slice(0,4))==='RIFF'&&String.fromCharCode(...bytes.slice(8,12))==='WAVE')return'audio/wav';if(bytes.length>=4&&String.fromCharCode(...bytes.slice(0,4))==='OggS')return'audio/ogg';if(bytes.length>=8&&String.fromCharCode(...bytes.slice(4,8))==='ftyp')return'audio/mp4';return null}
-function audioResponse(value,mime,request,source,cacheControl='private, no-store'){const bytes=value instanceof Uint8Array?value:new Uint8Array(value),size=bytes.byteLength,range=request.headers.get('range'),headers={'Content-Type':mime,'Accept-Ranges':'bytes','Cache-Control':cacheControl,'X-Sona-Audio':source};if(!range){headers['Content-Length']=String(size);return new Response(bytes,{headers})}const match=/^bytes=(\d*)-(\d*)$/.exec(range.trim());if(!match)return new Response(null,{status:416,headers:{...headers,'Content-Range':'bytes */'+size}});let start=match[1]?Number(match[1]):null,end=match[2]?Number(match[2]):null;if(start===null){const suffix=end;if(!Number.isInteger(suffix)||suffix<=0)return new Response(null,{status:416,headers:{...headers,'Content-Range':'bytes */'+size}});start=Math.max(0,size-suffix);end=size-1}else{end=end===null?size-1:Math.min(end,size-1)}if(!Number.isInteger(start)||!Number.isInteger(end)||start<0||start>=size||end<start)return new Response(null,{status:416,headers:{...headers,'Content-Range':'bytes */'+size}});const part=bytes.slice(start,end+1);return new Response(part,{status:206,headers:{...headers,'Content-Length':String(part.byteLength),'Content-Range':`bytes ${start}-${end}/${size}`}})}
-function decodeBase64(value){const raw=atob(value.replace(/^data:[^,]+,/,'')),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return bytes}
-async function lireAudio(response){const type=(response.headers.get('content-type')||'').toLowerCase();let bytes;if(type.includes('json')){const data=await response.json(),encoded=data.audioContent||data.audio_content||data.audio||data.data;if(typeof encoded!=='string'||!encoded)throw new Error(data.error||'Lire returned no playable audio.');bytes=decodeBase64(encoded)}else bytes=new Uint8Array(await response.arrayBuffer());const mime=audioMime(bytes);if(!mime)throw new Error('Lire returned an unsupported audio format.');return {bytes,mime}}
-async function freeCredential(env,prefix,provider){if(provider==='google')return null;if(provider==='azure'&&env.AZURE_TTS_KEY)return {key:env.AZURE_TTS_KEY,region:env.AZURE_TTS_REGION||'eastus'};const file=await env.BUCKET.get(prefix+provider+'-tts-credential.json');return file?file.json():null}
-function xmlEscape(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]))}
-async function freeTtsRoute(request,env,prefix,ctx,url){const p=url.pathname;if(!p.startsWith('/api/tts/'))return null;
-if(p==='/api/tts/status'&&request.method==='GET'){const out={};let lire={};try{const r=await lireFetch(request,'/api/tts/status',env);if(r.ok)lire=await r.json()}catch{}out.google=!!lire.google;out.googleViaLire=!!lire.google;out.googleMonthlyCharacterLimit=lire.monthlyCharacterLimit||null;out.googleQuota=lire.googleQuota||null;out.azure=!!lire.azure||!!(await freeCredential(env,prefix,'azure'));out.azureViaLire=!!lire.azure;out.azureMonthlyCharacterLimit=lire.azureMonthlyCharacterLimit||null;return json(out)}
-if(p==='/api/tts/connect'&&request.method==='POST'){const body=await request.json(),provider=body.provider;if(!FREE_PROVIDERS.includes(provider))return json({error:'Choose Google Chirp 3 HD or Azure Neural.'},400);if(provider==='google')return json({error:'Google TTS is managed by Lire. Use the shared Lire connection; direct Google keys are disabled to protect the global allowance.'},409);const key=typeof body.key==='string'?body.key.trim():'';if(key.length<15||key.length>500)return json({error:'Enter a valid provider key.'},400);let credential={key,connectedAt:Date.now()};let check;
-if(provider==='azure'){const region=String(body.region||'').trim().toLowerCase();if(!/^[a-z0-9-]{2,30}$/.test(region))return json({error:'Enter the Azure Speech resource region (for example, canadacentral).'},400);const res=await lireFetch(request,'/api/tts/connect',env,{method:'POST',body:JSON.stringify({provider:'azure',key,region})});let data={};try{data=await res.json()}catch{}return json(data,res.status)}
-else{const region=String(body.region||'').trim().toLowerCase();if(!/^[a-z0-9-]{2,30}$/.test(region))return json({error:'Enter the Azure Speech resource region (for example, canadacentral).'},400);credential.region=region;check=await fetch('https://'+region+'.tts.speech.microsoft.com/cognitiveservices/voices/list',{headers:{'Ocp-Apim-Subscription-Key':key},signal:AbortSignal.timeout(20000)});if(!check.ok)return json({error:check.status===401||check.status===403?'Azure rejected this key or region. Check your Speech resource credentials.':'Could not verify Azure Speech in that region.'},400);const list=await check.json();if(!list.some(v=>/Neural/i.test(v.Name||'')))return json({error:'No Neural voices were returned for this Speech resource.'},400)}
-if(!check.ok)return json({error:check.status===401||check.status===403?'The provider rejected this key. Check the API is enabled and the key is valid.':'Could not verify the provider key.'},400);await env.BUCKET.put(prefix+provider+'-tts-credential.json',JSON.stringify(credential),{httpMetadata:{contentType:'application/json'}});return json({connected:true})}
-if(p==='/api/tts/connect'&&request.method==='DELETE'){const provider=url.searchParams.get('provider');if(!FREE_PROVIDERS.includes(provider))return json({error:'Unknown provider.'},400);if(provider==='azure'){const res=await lireFetch(request,'/api/tts/disconnect',env,{method:'POST',body:JSON.stringify({provider:'azure'})});let data={};try{data=await res.json()}catch{}return json(data,res.status)}await env.BUCKET.delete(prefix+provider+'-tts-credential.json');return json({connected:false})}
-if(p==='/api/tts/voices'&&request.method==='GET'){const provider=url.searchParams.get('provider');if(provider==='google'){try{const response=await lireFetch(request,'/api/tts/voices?provider=google',env);const data=await response.json();return json(data,response.status)}catch{return json({error:'The shared Google voice connection in Lire is unavailable. Choose another voice or try again later.'},503)}}if(provider==='google'||provider==='azure'){try{const res=await lireFetch(request,'/api/tts/voices?provider='+provider,env);if(res.ok)return json(await res.json());if(provider==='azure')return json(await res.json(),res.status)}catch{}if(provider==='azure'){const credential=await freeCredential(env,prefix,'azure');if(!credential)return json({error:'Azure Neural is not connected in Lire.'},428);const res=await fetch('https://'+credential.region+'.tts.speech.microsoft.com/cognitiveservices/voices/list',{headers:{'Ocp-Apim-Subscription-Key':credential.key},signal:AbortSignal.timeout(20000)});if(!res.ok)return json({error:'Azure could not list voices. Check the key and region.'},400);const data=await res.json();return json({voices:data.filter(v=>/Neural/i.test(v.Name||'')).map(v=>({id:v.ShortName,name:v.DisplayName,language:v.Locale,gender:v.Gender||''}))})}return json({error:'Unknown provider.'},400)}const credential=await freeCredential(env,prefix,provider);if(!credential)return json({error:'Connect this provider first.'},428);if(provider==='azure'){const res=await fetch('https://'+credential.region+'.tts.speech.microsoft.com/cognitiveservices/voices/list',{headers:{'Ocp-Apim-Subscription-Key':credential.key},signal:AbortSignal.timeout(20000)});if(!res.ok)return json({error:'Azure could not list voices. Check your key and region.'},400);const data=await res.json();return json({voices:data.filter(v=>/Neural/i.test(v.Name||'')).map(v=>({id:v.ShortName,name:v.DisplayName,language:v.Locale,gender:v.Gender||''}))})}return json({error:'Unknown provider.'},400)}
-if(p==='/api/tts/prepare'&&request.method==='POST'){const body=await request.json(),provider=body.provider;let googleViaLire=provider==='google',azureViaLire=false,credential=null;if(provider==='azure'){try{const r=await lireFetch(request,'/api/tts/status',env);if(r.ok){const status=await r.json();azureViaLire=provider==='azure'&&!!status.azure}}catch{}if(!googleViaLire&&!azureViaLire)credential=await freeCredential(env,prefix,provider)}else if(provider!=='google')credential=await freeCredential(env,prefix,provider);if(!credential&&!(provider==='google'&&googleViaLire)&&!(provider==='azure'&&azureViaLire))return json({error:'Connect the selected voice provider first.'},428);const library=await env.BUCKET.get(prefix+'library.json'),data=library?await library.json():null,article=data?.articles.find(a=>a.id===body.articleId);if(!article)return json({error:'This article has not synced yet. Wait for Cloud saved, then play.'},404);if(typeof body.voice!=='string'||body.voice.length<5||body.voice.length>120||/[^a-zA-Z0-9_-]/.test(body.voice))return json({error:'Choose a voice.'},400);const chunk=speechChunk(article,body.start),audioKey=prefix+'audio/'+await hash(JSON.stringify([provider,body.voice,chunk.text,chunk.previous,chunk.next]))+'.mp3',ticket=crypto.randomUUID();await env.BUCKET.put(prefix+'tickets/'+ticket+'.json',JSON.stringify({...chunk,provider,voice:body.voice,googleViaLire,azureViaLire,audioKey,expires:Date.now()+15*60000}),{httpMetadata:{contentType:'application/json'}});return json({url:'/api/tts/audio?ticket='+ticket,start:chunk.start,end:chunk.end,total:chunk.total})}
-if(p==='/api/tts/audio'&&request.method==='GET'){const ticket=url.searchParams.get('ticket');if(!/^[\da-f-]{36}$/.test(ticket||''))return json({error:'Invalid audio request.'},400);const obj=await env.BUCKET.get(prefix+'tickets/'+ticket+'.json');if(!obj)return json({error:'Audio request expired. Press play again.'},404);const meta=await obj.json();if(meta.expires<Date.now())return json({error:'Audio request expired. Press play again.'},410);const cached=await env.BUCKET.get(meta.audioKey);if(cached){const cachedBytes=new Uint8Array(await new Response(cached.body).arrayBuffer()),cachedMime=audioMime(cachedBytes);if(cachedMime)return audioResponse(cachedBytes,cachedMime,request,'cached','private, max-age=3600');await env.BUCKET.delete(meta.audioKey)}let credential=null,res,bytes,mime='audio/mpeg';if(meta.provider==='google'||meta.provider==='azure'&&meta.azureViaLire){const language=/^en-/i.test(meta.voice)?'en':'fr';res=await lireFetch(request,'/api/tts',env,{method:'POST',body:JSON.stringify({provider:meta.provider,text:meta.text,language,speed:1,voice:meta.voice})});if(!res.ok){let detail={};try{detail=await res.json()}catch{}return json({error:detail.error||(res.status===429?(meta.provider==='azure'?'Azure’s 500,000-character monthly allowance has been reached.':'The shared 800,000-character monthly Google limit for Lire and Sona has been reached. Choose another voice or try again next month.'):(meta.provider==='azure'?'Azure Neural could not synthesize this passage.':'Google Chirp 3 HD could not synthesize this passage.'))},res.status===429?429:400)}const audio=await lireAudio(res);bytes=audio.bytes;mime=audio.mime}else{credential=await freeCredential(env,prefix,meta.provider);if(!credential)return json({error:'Reconnect your voice provider.'},428);
-if(meta.provider==='azure'){const ssml='<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="'+meta.voice.split('-').slice(0,2).join('-')+'"><voice name="'+meta.voice+'">'+xmlEscape(meta.text)+'</voice></speak>';res=await fetch('https://'+credential.region+'.tts.speech.microsoft.com/cognitiveservices/v1',{method:'POST',headers:{'Ocp-Apim-Subscription-Key':credential.key,'Content-Type':'application/ssml+xml','X-Microsoft-OutputFormat':'audio-24khz-48kbitrate-mono-mp3'},body:ssml,signal:AbortSignal.timeout(40000)});if(!res.ok){const status=res.status;return json({error:status===429?'Azure Neural free-tier quota or request limit reached. Try again later.':'Azure Speech could not synthesize this passage.'},400)}bytes=new Uint8Array(await res.arrayBuffer())}}
-const buffer=bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);const cacheTask=env.BUCKET.put(meta.audioKey,buffer,{httpMetadata:{contentType:mime}}).catch(()=>{});if(ctx.waitUntil)ctx.waitUntil(cacheTask);else await cacheTask;return audioResponse(buffer,mime,request,'generated')}
-return json({error:'Not found'},404)}
-export async function cloudRoute(request,env={},ctx={}){const url=new URL(request.url),p=url.pathname;if(!p.startsWith('/api/cloud')&&!p.startsWith('/api/eleven')&&!p.startsWith('/api/tts/'))return null;const uid=request.headers.get('oai-authenticated-user-id');if(!uid)return json({error:'Sign in with your ChatGPT account to use your private cloud library.',signin:'/signin-with-chatgpt?return_to=/'},401);if(!env.BUCKET)return json({error:'Cloud storage is not connected yet.'},503);if(request.method!=='GET'&&request.headers.get('origin')!==url.origin)return json({error:'Invalid origin'},403);const prefix='users/'+await hash(uid)+'/';try{
-const freeRoute=await freeTtsRoute(request,env,prefix,ctx,url);if(freeRoute)return freeRoute;
-if(p==='/api/cloud/library'){
-const key=prefix+'library.json';
-if(request.method==='GET'){const object=await env.BUCKET.get(key);return json({state:object?await object.json():null,revision:object?.etag||null})}
-if(request.method==='PUT'){const raw=await request.text();if(raw.length>10000000)return json({error:'Library is too large. Export a backup and remove unused articles.'},413);const {state,revision}=JSON.parse(raw);const cleaned=cleanState(state);const result=await env.BUCKET.put(key,JSON.stringify(cleaned),{onlyIf:revision?{etagMatches:revision}:{etagDoesNotMatch:'*'},httpMetadata:{contentType:'application/json'}});if(!result){const latest=await env.BUCKET.get(key);return json({error:'Library changed on another device.',state:latest?await latest.json():null,revision:latest?.etag||null},409)}return json({ok:true,revision:result.etag})}}
-if(p==='/api/eleven/status'&&request.method==='GET'){const key=await elevenKey(env,prefix);return json({connected:!!key,storage:true})}
-if(p==='/api/eleven/connect'&&request.method==='POST'){const {key}=await request.json();if(typeof key!=='string'||key.length<15||key.length>500)return json({error:'Enter a valid ElevenLabs API key.'},400);const res=await elevenFetch(key,'/v2/voices?page_size=100');if(!res.ok)return json({error:await providerError(res)},res.status===429?429:400);await env.BUCKET.put(prefix+'eleven-credential.json',JSON.stringify({key,connectedAt:Date.now()}),{httpMetadata:{contentType:'application/json'}});return json({connected:true})}
-if(p==='/api/eleven/connect'&&request.method==='DELETE'){await env.BUCKET.delete(prefix+'eleven-credential.json');return json({connected:!!env.ELEVENLABS_API_KEY})}
-if(p==='/api/eleven/voices'&&request.method==='GET'){const key=await elevenKey(env,prefix);if(!key)return json({error:'Connect ElevenLabs to choose a premium voice.'},428);const [vr,mr]=await Promise.all([elevenFetch(key,'/v2/voices?page_size=100'),elevenFetch(key,'/v1/models')]);if(!vr.ok)return json({error:await providerError(vr)},400);const data=await vr.json();const models=mr.ok?(await mr.json()).filter(x=>x.can_do_text_to_speech).map(x=>({id:x.model_id,name:x.name})):[];return json({voices:(data.voices||[]).map(v=>({id:v.voice_id,name:v.name,labels:v.labels||{},description:v.description||''})),models})}
-if(p==='/api/eleven/prepare'&&request.method==='POST'){const body=await request.json();const key=await elevenKey(env,prefix);if(!key)return json({error:'Connect ElevenLabs first.'},428);const library=await env.BUCKET.get(prefix+'library.json');const data=library?await library.json():null;const article=data?.articles.find(a=>a.id===body.articleId);if(!article)return json({error:'This article has not synced yet. Wait for Cloud saved, then play.'},404);if(!/^[a-zA-Z0-9_-]{5,100}$/.test(body.voice||''))return json({error:'Choose an ElevenLabs voice.'},400);const allowed=['eleven_v4_turbo','eleven_v4','eleven_v3','eleven_v3_conversational','eleven_multilingual_v2','eleven_flash_v2_5'];const model=allowed.includes(body.model)?body.model:'eleven_multilingual_v2';const chunk=speechChunk(article,body.start);const audioKey=prefix+'audio/'+await hash(JSON.stringify([body.voice,model,chunk.text,chunk.previous,chunk.next]))+'.mp3';const ticket=crypto.randomUUID();const meta={...chunk,voice:body.voice,model,audioKey,expires:Date.now()+15*60000};await env.BUCKET.put(prefix+'tickets/'+ticket+'.json',JSON.stringify(meta));return json({url:'/api/eleven/audio?ticket='+ticket,start:chunk.start,end:chunk.end,total:chunk.total})}
-if(p==='/api/eleven/audio'&&request.method==='GET'){const ticket=url.searchParams.get('ticket');if(!/^[\da-f-]{36}$/.test(ticket||''))return json({error:'Invalid audio request.'},400);const obj=await env.BUCKET.get(prefix+'tickets/'+ticket+'.json');if(!obj)return json({error:'Audio request expired. Press play again.'},404);const meta=await obj.json();if(meta.expires<Date.now())return json({error:'Audio request expired. Press play again.'},410);const cached=await env.BUCKET.get(meta.audioKey);if(cached){const bytes=new Uint8Array(await new Response(cached.body).arrayBuffer());return audioResponse(bytes,audioMime(bytes)||'audio/mpeg',request,'cached','private, max-age=3600')}const key=await elevenKey(env,prefix);if(!key)return json({error:'Reconnect ElevenLabs.'},428);const res=await elevenFetch(key,'/v1/text-to-speech/'+encodeURIComponent(meta.voice)+'/stream?output_format=mp3_44100_128',{method:'POST',headers:{'Content-Type':'application/json','Accept':'audio/mpeg'},body:JSON.stringify({text:meta.text,model_id:meta.model,previous_text:meta.previous||undefined,next_text:meta.next||undefined,voice_settings:{stability:.5,similarity_boost:.8,use_speaker_boost:true}})});if(!res.ok)return json({error:await providerError(res)},400);const buffer=await res.arrayBuffer(),cacheTask=env.BUCKET.put(meta.audioKey,buffer,{httpMetadata:{contentType:'audio/mpeg'}}).catch(()=>{});if(ctx.waitUntil)ctx.waitUntil(cacheTask);else await cacheTask;return audioResponse(buffer,'audio/mpeg',request,'streaming')}
-return json({error:'Not found'},404);
-}catch(e){return json({error:p.includes('/connect')?'Could not connect ElevenLabs. Check the key and its permissions.':e.message||'Cloud request failed.'},500)}}
+import {validArticle, speechChunk} from './core.js';
+import {voiceRoute, VoiceError, hash} from './voice.js';
+
+export {speechChunk};
+
+const privateHeaders = {'Cache-Control': 'private, no-store'};
+const json = (value, status = 200) => Response.json(value, {status, headers: privateHeaders});
+
+export function mergeStates(local, remote) {
+  const map = new Map();
+  const deleted = {...(remote.deleted || {})};
+  for (const [id, at] of Object.entries(local.deleted || {})) deleted[id] = Math.max(deleted[id] || 0, Number(at) || 0);
+  for (const a of [...(remote.articles || []), ...(local.articles || [])]) {
+    if (!validArticle(a) || !a.id) continue;
+    if ((deleted[a.id] || 0) >= (a.updatedAt || a.added || 1)) continue;
+    const old = map.get(a.id);
+    if (!old || (a.updatedAt || a.added || 0) >= (old.updatedAt || old.added || 0)) map.set(a.id, a);
+  }
+  const recent = (local.updatedAt || 0) >= (remote.updatedAt || 0) ? local : remote;
+  return {
+    ...remote, ...recent,
+    articles: [...map.values()].sort((a, b) => (b.added || 0) - (a.added || 0)),
+    queue: [...new Set(recent.queue || [])].filter(id => map.has(id)),
+    deleted,
+    updatedAt: Math.max(local.updatedAt || 0, remote.updatedAt || 0),
+  };
+}
+
+const text = (value, max = 200) => typeof value === 'string' ? value.slice(0, max) : '';
+
+function cleanState(data) {
+  if (!data || !Array.isArray(data.articles) || data.articles.length > 500) throw new Error('Library is invalid or exceeds 500 articles.');
+  for (const a of data.articles) {
+    if (!validArticle(a) || typeof a.id !== 'string' || a.id.length > 100 || a.text.length > 150000 || a.title.length > 250) throw new Error('Invalid article.');
+  }
+  return {
+    articles: data.articles,
+    queue: Array.isArray(data.queue) ? data.queue.filter(x => typeof x === 'string') : [],
+    currentId: typeof data.currentId === 'string' ? data.currentId : null,
+    rate: Math.min(2, Math.max(.75, Number(data.rate) || 1)),
+    voiceURI: text(data.voiceURI),
+    elevenVoice: text(data.elevenVoice),
+    elevenModel: text(data.elevenModel),
+    googleVoice: text(data.googleVoice),
+    azureVoice: text(data.azureVoice),
+    favoriteVoices: Array.isArray(data.favoriteVoices) ? data.favoriteVoices.filter(x => typeof x === 'string').slice(0, 200) : [],
+    seeded: !!data.seeded,
+    autoplay: data.autoplay !== false,
+    deleted: data.deleted && typeof data.deleted === 'object' ? data.deleted : {},
+    updatedAt: Number(data.updatedAt) || Date.now(),
+  };
+}
+
+// --- Who is asking -------------------------------------------------------------
+// Cloudflare Access signs every request it lets through. We verify that signature
+// rather than trusting a plain header, because anyone can send headers.
+let accessKeys = {domain: '', keys: [], fetchedAt: 0};
+
+function base64url(value) {
+  const raw = atob(value.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(value.length / 4) * 4, '='));
+  return Uint8Array.from(raw, c => c.charCodeAt(0));
+}
+
+async function accessIdentity(request, env) {
+  const token = request.headers.get('cf-access-jwt-assertion');
+  const domain = String(env.CF_ACCESS_TEAM_DOMAIN || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
+  if (!token || !domain || !env.CF_ACCESS_AUD) return null;
+  try {
+    const [h, p, s] = token.split('.');
+    const decode = part => JSON.parse(new TextDecoder().decode(base64url(part)));
+    const header = decode(h), payload = decode(p);
+    if (accessKeys.domain !== domain || Date.now() - accessKeys.fetchedAt > 3600000) {
+      const res = await fetch(`https://${domain}/cdn-cgi/access/certs`, {signal: AbortSignal.timeout(10000)});
+      accessKeys = {domain, keys: (await res.json()).keys || [], fetchedAt: Date.now()};
+    }
+    const jwk = accessKeys.keys.find(k => k.kid === header.kid);
+    if (!jwk) return null;
+    const key = await crypto.subtle.importKey('jwk', jwk, {name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256'}, false, ['verify']);
+    if (!(await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, base64url(s), new TextEncoder().encode(h + '.' + p)))) return null;
+    const audiences = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
+    if (!audiences.includes(env.CF_ACCESS_AUD)) return null;
+    if (payload.exp && payload.exp * 1000 < Date.now()) return null;
+    if (payload.iss && payload.iss.replace(/\/$/, '') !== 'https://' + domain) return null;
+    return payload.email ? 'access:' + String(payload.email).toLowerCase() : payload.sub ? 'access:' + payload.sub : null;
+  } catch { return null; }
+}
+
+export async function identity(request, env = {}) {
+  const access = await accessIdentity(request, env);
+  if (access) return access;
+  // Only honoured on hosts that set this header themselves (the old OpenAI Sites deployment).
+  if (env.TRUST_OAI_HEADERS === '1') {
+    const id = request.headers.get('oai-authenticated-user-id');
+    if (id) return id;
+  }
+  // One private owner: use only when the whole site sits behind Cloudflare Access,
+  // or for the local preview.
+  if (env.SONA_SINGLE_USER === '1') return 'owner';
+  return null;
+}
+
+// --- Where things are kept -----------------------------------------------------
+// R2 when it is bound; otherwise an in-memory store so local previews still work.
+const memory = new Map();
+let memoryRevision = 0;
+const memoryStore = {
+  async get(key) {
+    const item = memory.get(key);
+    if (!item) return null;
+    const bytes = typeof item.value === 'string' ? new TextEncoder().encode(item.value) : new Uint8Array(item.value);
+    return {etag: item.etag, json: async () => JSON.parse(new TextDecoder().decode(bytes)), body: new Blob([bytes]).stream()};
+  },
+  async put(key, value, options = {}) {
+    const old = memory.get(key);
+    if (options.onlyIf?.etagMatches && old?.etag !== options.onlyIf.etagMatches) return null;
+    if (options.onlyIf?.etagDoesNotMatch === '*' && old) return null;
+    const etag = String(++memoryRevision);
+    memory.set(key, {value: value instanceof ArrayBuffer ? value.slice(0) : value, etag});
+    return {etag};
+  },
+  async delete(key) { memory.delete(key); },
+};
+
+export const storeFor = env => env.BUCKET || memoryStore;
+
+export async function cloudRoute(request, env = {}, ctx = {}) {
+  const url = new URL(request.url), path = url.pathname;
+  if (!path.startsWith('/api/cloud') && !path.startsWith('/api/voice/')) return null;
+  const who = await identity(request, env);
+  if (!who) return json({error: 'Sign in to sync your library and use cloud voices.'}, 401);
+  if (request.method !== 'GET' && request.headers.get('origin') !== url.origin) return json({error: 'Invalid origin'}, 403);
+  const prefix = 'users/' + await hash(who) + '/';
+  try {
+    const voice = await voiceRoute(request, env, ctx, {prefix, store: storeFor(env), url});
+    if (voice) return voice;
+
+    if (path === '/api/cloud/library') {
+      if (!env.BUCKET) return json({error: 'Cloud storage is not connected yet.'}, 503);
+      const key = prefix + 'library.json';
+      if (request.method === 'GET') {
+        const object = await env.BUCKET.get(key);
+        return json({state: object ? await object.json() : null, revision: object?.etag || null});
+      }
+      if (request.method === 'PUT') {
+        const raw = await request.text();
+        if (raw.length > 10000000) return json({error: 'Library is too large. Export a backup and remove unused articles.'}, 413);
+        const {state, revision} = JSON.parse(raw);
+        const result = await env.BUCKET.put(key, JSON.stringify(cleanState(state)), {onlyIf: revision ? {etagMatches: revision} : {etagDoesNotMatch: '*'}, httpMetadata: {contentType: 'application/json'}});
+        if (!result) {
+          const latest = await env.BUCKET.get(key);
+          return json({error: 'Library changed on another device.', state: latest ? await latest.json() : null, revision: latest?.etag || null}, 409);
+        }
+        return json({ok: true, revision: result.etag});
+      }
+    }
+    return json({error: 'Not found'}, 404);
+  } catch (e) {
+    if (e instanceof VoiceError) return json({error: e.message}, e.status);
+    return json({error: e.message || 'Cloud request failed.'}, 500);
+  }
+}

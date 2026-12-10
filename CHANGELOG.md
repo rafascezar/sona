@@ -2,6 +2,15 @@
 
 All notable changes to Sona are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+- Removed the Lire bridge: Google Cloud Text-to-Speech is now called directly, alongside Azure Neural and ElevenLabs, through one set of `/api/voice` routes.
+- Each provider uses the app's key by default; a reader can save their own key in Voices, which then takes precedence for them.
+- Narration no longer waits for cloud sync — the browser sends the passage to narrate.
+- Voices screen: provider status, inline key setup, sample playback for every voice, short device voice names.
+- Cloudflare Workers deployment (`wrangler.toml`), Cloudflare Access sign-in verification, and local narration through `.dev.vars`.
+- Redesigned reader, library, queue and navigation (see earlier commits on this branch).
+
 ## [0.2.1] - 2026-11-25
 
 - Keep the loaded narration segment and exact position when pausing and resuming from the app or lock screen.

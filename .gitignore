@@ -4,3 +4,5 @@ dist/
 !.env.example
 themes/sona/*.html
 themes/sona/*.png
+.dev.vars
+.wrangler/

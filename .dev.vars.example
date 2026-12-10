@@ -1,0 +1,8 @@
+# Copy to .dev.vars (git-ignored) for local narration. The same names are
+# Cloudflare Worker secrets in production: `wrangler secret put GOOGLE_TTS_API_KEY`.
+# Leave any provider blank; readers can still add their own key in Voices.
+
+GOOGLE_TTS_API_KEY=
+AZURE_TTS_KEY=
+AZURE_TTS_REGION=eastus
+ELEVENLABS_API_KEY=
