@@ -31,7 +31,7 @@ PDF.js is loaded on demand for PDF parsing. Scanned documents are outside the cu
 
 The playback layer supports browser speech and server-generated audio.
 
-Cloud providers prepare sentence-aligned passages and issue short-lived private audio tickets. The browser uses `HTMLAudioElement` for playback and the Media Session API where available. Read-along timings are estimated from the generated passage rather than obtained through forced alignment.
+Cloud providers prepare sentence-aligned passages and issue short-lived private audio tickets. The browser uses `HTMLAudioElement` for playback and the Media Session API where available. Read-along uses real sentence start times when the provider reports them: ElevenLabs character alignment (`/with-timestamps`) and Google SSML marks (`v1beta1`, `enableTimePointing`). Voice families that reject marks are remembered and use plain synthesis. Timings are stored beside the cached audio and served from `GET /api/voice/timing?ticket=`; the player uses them for highlighting and tap-to-seek. Azure over REST, unmarked Google voices and device speech fall back to a length-based estimate.
 
 Generated audio is stored under content-addressed cache keys derived from provider, voice, model, and text context.
 

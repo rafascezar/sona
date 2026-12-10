@@ -68,17 +68,17 @@ test('Google voices come straight from Google and list Chirp 3 HD by short name'
 
 test('a passage is prepared from text the reader sends, synthesised once, then served from cache with byte ranges', async () => {
   const env = baseEnv({GOOGLE_TTS_API_KEY: 'app-google-key-123456'});
-  const prep = await cloudRoute(req('/api/voice/prepare', 'POST', {provider: 'google', voice: 'en-US-Chirp3-HD-Aoede', text: 'One thoughtful sentence.', previous: '', next: 'Another.'}), env);
+  const prep = await cloudRoute(req('/api/voice/prepare', 'POST', {provider: 'google', voice: 'en-US-Neural2-C', text: 'One thoughtful sentence.', previous: '', next: 'Another.'}), env);
   assert.equal(prep.status, 200);
   const {url} = await prep.json();
   let calls = 0;
   await withFetch(async (target, options) => {
     calls++;
-    assert.match(String(target), /text:synthesize$/);
+    assert.match(String(target), /v1beta1\/text:synthesize$/);
     const body = JSON.parse(options.body);
     assert.equal(body.voice.languageCode, 'en-US');
-    assert.equal(body.input.text, 'One thoughtful sentence.');
-    return Response.json({audioContent: Buffer.from(mp3).toString('base64')});
+    assert.equal(body.input.ssml, '<speak><mark name="s0"/>One thoughtful sentence.</speak>');
+    return Response.json({audioContent: Buffer.from(mp3).toString('base64'), timepoints: [{markName: 's0', timeSeconds: 0}]});
   }, async () => {
     const pending = [];
     const first = await cloudRoute(req(url), env, {waitUntil: p => pending.push(p)});
@@ -109,7 +109,7 @@ test('missing keys, bad input and provider refusals come back as clear errors', 
 test('Azure uses its region and speaks with SSML; ElevenLabs passes model and context', async () => {
   const env = baseEnv({AZURE_TTS_KEY: 'app-azure-key-1234567', AZURE_TTS_REGION: 'CanadaCentral', ELEVENLABS_API_KEY: 'app-eleven-key-123456'});
   const seen = [];
-  await withFetch(async (target, options) => { seen.push({target: String(target), body: options.body}); return new Response(mp3); }, async () => {
+  await withFetch(async (target, options) => { seen.push({target: String(target), body: options.body}); return /with-timestamps/.test(String(target)) ? Response.json({audio_base64: Buffer.from(mp3).toString('base64'), alignment: null}) : new Response(mp3); }, async () => {
     for (const body of [
       {provider: 'azure', voice: 'en-US-JennyNeural', text: 'Tea & toast.'},
       {provider: 'eleven', voice: 'voice123', model: 'eleven_flash_v2_5', text: 'Middle sentence.', previous: 'Before.', next: 'After.'},
@@ -132,4 +132,48 @@ test('keys saved by the earlier version are still honoured', async () => {
   await env.BUCKET.put(prefix + 'eleven-credential.json', JSON.stringify({key: 'legacy-eleven-key-123'}));
   const status = await (await cloudRoute(req('/api/voice/status'), env)).json();
   assert.equal(status.providers.eleven.source, 'user');
+});
+const timingFor = async (env, url) => (await cloudRoute(req(url.replace('/audio?', '/timing?')), env));
+
+test('Google marks give exact sentence start times, kept with the cached audio', async () => {
+  const env = baseEnv({GOOGLE_TTS_API_KEY: 'app-google-key-123456'});
+  const {url} = await (await cloudRoute(req('/api/voice/prepare', 'POST', {provider: 'google', voice: 'en-GB-Wavenet-B', text: 'First idea. Dr. Smith agreed. Then silence.'}), env)).json();
+  await withFetch(async (target, options) => {
+    const ssml = JSON.parse(options.body).input.ssml;
+    assert.equal(ssml, '<speak><mark name="s0"/>First idea. <mark name="s1"/>Dr. Smith agreed. <mark name="s2"/>Then silence.</speak>');
+    return Response.json({audioContent: Buffer.from(mp3).toString('base64'), timepoints: [{markName: 's1', timeSeconds: 1.25}, {markName: 's2', timeSeconds: 2.9}]});
+  }, async () => { assert.equal((await cloudRoute(req(url), env)).status, 200); });
+  assert.deepEqual(await (await timingFor(env, url)).json(), {starts: [0, 1.25, 2.9]});
+});
+
+test('a Google voice that refuses marks falls back to plain text and the estimate', async () => {
+  const env = baseEnv({GOOGLE_TTS_API_KEY: 'app-google-key-123456'});
+  const calls = [];
+  await withFetch(async (target, options) => {
+    calls.push(String(target));
+    if (/v1beta1/.test(String(target))) return Response.json({error: {message: 'SSML is not supported for this voice.'}}, {status: 400});
+    assert.equal(JSON.parse(options.body).input.text, 'Plain speech here.');
+    return Response.json({audioContent: Buffer.from(mp3).toString('base64')});
+  }, async () => {
+    for (const text of ['Plain speech here.', 'Plain speech here.']) {
+      const {url} = await (await cloudRoute(req('/api/voice/prepare', 'POST', {provider: 'google', voice: 'en-US-Chirp3-HD-Charon', text}), env)).json();
+      assert.equal((await cloudRoute(req(url), env)).status, 200);
+      assert.equal((await timingFor(env, url)).status, 404);
+      env.BUCKET = new Bucket();
+    }
+  });
+  assert.deepEqual(calls.map(c => /v1beta1/.test(c) ? 'marks' : 'plain'), ['marks', 'plain', 'plain']);
+});
+
+test('ElevenLabs character timings become sentence start times', async () => {
+  const env = baseEnv({ELEVENLABS_API_KEY: 'app-eleven-key-123456'});
+  const text = 'Hi there. Bye now.';
+  const {url} = await (await cloudRoute(req('/api/voice/prepare', 'POST', {provider: 'eleven', voice: 'voice123', text}), env)).json();
+  const times = [...text].map((_, i) => i * 0.1);
+  await withFetch(async target => {
+    assert.match(String(target), /with-timestamps/);
+    return Response.json({audio_base64: Buffer.from(mp3).toString('base64'), alignment: {characters: [...text], character_start_times_seconds: times}});
+  }, async () => { assert.equal((await cloudRoute(req(url), env)).status, 200); });
+  const {starts} = await (await timingFor(env, url)).json();
+  assert.deepEqual(starts.map(n => Math.round(n * 10) / 10), [0, 1]);
 });

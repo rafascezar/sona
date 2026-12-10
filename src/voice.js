@@ -1,3 +1,5 @@
+import {sentences} from './core.js';
+
 // Cloud narration for Sona: Google Cloud Text-to-Speech, Azure Neural and ElevenLabs.
 // Keys resolve per request: a key the signed-in user saved wins, otherwise the app's
 // own key from the Worker environment. Keys never leave the server.
@@ -53,6 +55,22 @@ function decodeBase64(value) {
   return bytes;
 }
 
+// Where each sentence of a passage starts, as character offsets into the passage text.
+export function sentenceOffsets(text) {
+  const parts = sentences(text), offsets = [];
+  let from = 0;
+  for (const part of parts) {
+    const at = text.indexOf(part, from);
+    offsets.push(at < 0 ? from : at);
+    from = (at < 0 ? from : at) + part.length;
+  }
+  return {parts, offsets};
+}
+
+// Google voice families that refused SSML marks, so we stop asking for timings for them.
+const googleWithoutMarks = new Set();
+const googleFamily = voice => (voice.match(/Chirp3-HD|Chirp-HD|Neural2|Wavenet|Studio|Standard|Journey|Polyglot|News|Casual/) || [voice])[0];
+
 const xmlEscape = s => s.replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;'}[c]));
 const localeOf = voice => voice.split('-').slice(0, 2).join('-');
 
@@ -89,6 +107,26 @@ const providers = {
       }))};
     },
     async speak(credential, job) {
+      const family = googleFamily(job.voice);
+      if (!googleWithoutMarks.has(family)) {
+        const {parts} = sentenceOffsets(job.text);
+        const ssml = '<speak>' + parts.map((part, i) => `<mark name="s${i}"/>${xmlEscape(part)}`).join(' ') + '</speak>';
+        const marked = await fetch('https://texttospeech.googleapis.com/v1beta1/text:synthesize', {
+          method: 'POST',
+          headers: {'X-Goog-Api-Key': credential.key, 'Content-Type': 'application/json'},
+          body: JSON.stringify({input: {ssml}, voice: {languageCode: localeOf(job.voice), name: job.voice}, audioConfig: {audioEncoding: 'MP3'}, enableTimePointing: ['SSML_MARK']}),
+          signal: timeout(40000),
+        });
+        if (marked.ok) {
+          const data = await marked.json();
+          if (!data.audioContent) throw new VoiceError('Google returned no audio for this passage.', 502);
+          const at = new Map((data.timepoints || []).map(t => [t.markName, Number(t.timeSeconds)]));
+          const starts = parts.map((_, i) => i === 0 ? (at.get('s0') ?? 0) : at.get('s' + i));
+          return {bytes: decodeBase64(data.audioContent), timing: starts.every(Number.isFinite) ? starts : null};
+        }
+        if (marked.status !== 400) throw await providerFailure('google', marked);
+        googleWithoutMarks.add(family);
+      }
       const res = await fetch('https://texttospeech.googleapis.com/v1/text:synthesize', {
         method: 'POST',
         headers: {'X-Goog-Api-Key': credential.key, 'Content-Type': 'application/json'},
@@ -98,7 +136,7 @@ const providers = {
       if (!res.ok) throw await providerFailure('google', res);
       const data = await res.json();
       if (!data.audioContent) throw new VoiceError('Google returned no audio for this passage.', 502);
-      return decodeBase64(data.audioContent);
+      return {bytes: decodeBase64(data.audioContent), timing: null};
     },
   },
   azure: {
@@ -118,7 +156,7 @@ const providers = {
         signal: timeout(40000),
       });
       if (!res.ok) throw await providerFailure('azure', res);
-      return new Uint8Array(await res.arrayBuffer());
+      return {bytes: new Uint8Array(await res.arrayBuffer()), timing: null};
     },
   },
   eleven: {
@@ -136,14 +174,23 @@ const providers = {
       };
     },
     async speak(credential, job) {
-      const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(job.voice)}/stream?output_format=mp3_44100_128`, {
+      const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(job.voice)}/with-timestamps?output_format=mp3_44100_128`, {
         method: 'POST',
-        headers: {'xi-api-key': credential.key, 'Content-Type': 'application/json', Accept: 'audio/mpeg'},
+        headers: {'xi-api-key': credential.key, 'Content-Type': 'application/json'},
         body: JSON.stringify({text: job.text, model_id: job.model, previous_text: job.previous || undefined, next_text: job.next || undefined, voice_settings: {stability: .5, similarity_boost: .8, use_speaker_boost: true}}),
         signal: timeout(40000),
       });
       if (!res.ok) throw await providerFailure('eleven', res);
-      return new Uint8Array(await res.arrayBuffer());
+      const data = await res.json();
+      if (!data.audio_base64) throw new VoiceError('ElevenLabs returned no audio for this passage.', 502);
+      const times = data.alignment?.character_start_times_seconds;
+      let timing = null;
+      if (Array.isArray(times) && times.length) {
+        const {offsets} = sentenceOffsets(job.text);
+        const starts = offsets.map(o => { let k = o; while (k < job.text.length - 1 && /\s/.test(job.text[k])) k++; return Number(times[k]); });
+        timing = starts.every(Number.isFinite) ? starts : null;
+      }
+      return {bytes: decodeBase64(data.audio_base64), timing};
     },
   },
 };
@@ -252,13 +299,23 @@ export async function voiceRoute(request, env, ctx, {prefix, store, url}) {
     }
     const credential = await credentialFor(env, store, prefix, job.provider);
     if (!credential) return missingKey(job.provider);
-    const bytes = await providers[job.provider].speak(credential, job);
+    const {bytes, timing} = await providers[job.provider].speak(credential, job);
     const mime = audioMime(bytes);
+    if (timing) await store.put(job.audioKey + '.timing', JSON.stringify({starts: timing}), {httpMetadata: {contentType: 'application/json'}});
     if (!mime) throw new VoiceError(NAMES[job.provider] + ' returned audio Sona cannot play.', 502);
     const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
     const saving = store.put(job.audioKey, buffer, {httpMetadata: {contentType: mime}}).catch(() => {});
     if (ctx?.waitUntil) ctx.waitUntil(saving); else await saving;
     return audioResponse(bytes, mime, request, 'generated');
+  }
+
+  if (path === '/api/voice/timing' && method === 'GET') {
+    const ticket = url.searchParams.get('ticket');
+    if (!/^[\da-f-]{36}$/.test(ticket || '')) return json({error: 'Invalid timing request.'}, 400);
+    const stored = await store.get(prefix + 'tickets/' + ticket + '.json');
+    if (!stored) return json({starts: null}, 404);
+    const timing = await store.get((await stored.json()).audioKey + '.timing');
+    return timing ? json(await timing.json()) : json({starts: null}, 404);
   }
 
   return json({error: 'Not found'}, 404);

@@ -78,7 +78,7 @@ The build produces a deployable Cloudflare Worker at `dist/server/index.js`. Gen
 - Sona is designed as a personal tool; it does not include public signup, subscription, or account-management screens.
 - URL extraction cannot bypass paywalls, authentication, JavaScript-only pages, or publisher blocks.
 - PDF import supports documents with a text layer. Scanned PDFs require OCR before import.
-- Read-along timestamps are estimated rather than forced-aligned.
+- Read-along follows real sentence timings from ElevenLabs and from Google voices that accept SSML marks. Azure, Google voices without marks, and on-device voices use an estimate.
 - Cloud narration consumes the configured provider's quota. Cached playback does not regenerate audio.
 - iPhone playback is unlocked by the initiating gesture, and Media Session controls seek the loaded cloud audio in real seconds.
 
