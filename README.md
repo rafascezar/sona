@@ -46,7 +46,7 @@ More implementation detail is available in [docs/ARCHITECTURE.md](docs/ARCHITECT
 
 ## Versioning
 
-Sona follows [Semantic Versioning](https://semver.org/). The current version is shown beside the Sona wordmark in the app, in the browser title, and in `package.json`.
+Sona follows [Semantic Versioning](https://semver.org/). The current version is shown at the foot of the desktop sidebar and in the ··· menu, in the browser title, and in `package.json`.
 
 - Patch releases (`0.1.x`) contain fixes and small refinements.
 - Minor releases (`0.x.0`) add backward-compatible features.
