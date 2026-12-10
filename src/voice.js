@@ -167,9 +167,9 @@ const providers = {
       const models = mr.ok ? (await mr.json()).filter(m => m.can_do_text_to_speech).map(m => ({id: m.model_id, name: m.name})) : [];
       return {
         voices: ((await vr.json()).voices || []).map(v => ({
-          id: v.voice_id, name: v.name, language: v.labels?.language || '', gender: v.labels?.gender || '',
+          id: v.voice_id, name: v.name, category: v.category || '', language: v.labels?.language || '', gender: v.labels?.gender || '',
           description: [v.labels?.accent, v.labels?.description].filter(Boolean).join(' · ') || String(v.description || '').slice(0, 90),
-        })),
+        })).sort((x, y) => (y.category === 'premade') - (x.category === 'premade')),
         models,
       };
     },

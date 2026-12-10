@@ -37,5 +37,7 @@ const code=await run(process.execPath,['build.mjs']);
 if(code!==0)process.exit(code);
 startPreview();
 ['src','public','themes'].forEach(d=>{try{watch(d)}catch{}});
+// Reload when local voice keys change.
+try{fs.watch('.',(event,file)=>{if(file==='.dev.vars'){clearTimeout(timer);timer=setTimeout(rebuild,150)}})}catch{}
 const shutdown=async()=>{await stopPreview();process.exit(0)};
 process.on('SIGINT',shutdown);process.on('SIGTERM',shutdown);
