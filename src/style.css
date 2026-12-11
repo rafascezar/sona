@@ -195,3 +195,15 @@
 .in-progress-list{margin-bottom:34px}
 /* Pen-and-ink covers: printed on warm paper and shown whole, instead of a stark white crop */
 .art.art-illustration{background-color:#e8e4d8;background-blend-mode:multiply;background-size:contain;background-repeat:no-repeat;background-position:center;background-origin:content-box;padding:7%}
+/* ── Consistency pass ── */
+/* Same content column on every page, whether or not the page scrolls */
+html{scrollbar-gutter:stable}
+.voices-page{max-width:none;margin:0}
+.view-voices .topbar{max-width:1030px}
+/* Selected state is cream everywhere (filters, voice providers, speed) */
+.voice-provider.active{background:var(--cream);color:#202223;font-weight:600}
+/* One icon button: 40px, no fill, soft hover */
+.voice-preview,.voice-fav{width:40px;height:40px;background:none}
+.icon-button:hover,.voice-preview:hover,.voice-fav:hover{background:#ffffff12}
+/* Queue's current article uses the Library card; give it the same breathing room */
+.view-queue .continue{margin:4px 0 28px}
