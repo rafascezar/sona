@@ -161,7 +161,7 @@
 /* Library rows: where you left off, at a glance */
 .row-track{display:block;width:min(160px,60%);height:3px;margin-top:9px;border-radius:2px;background:#ffffff1a;overflow:hidden}
 .row-track i{display:block;height:100%;border-radius:inherit;background:var(--cream)}
-.row-done{display:inline;font:inherit;color:#b9c8b3}
+.row-done{display:inline;font:inherit;color:#b9c8b3;white-space:nowrap}
 .row-done .icon{display:inline-block;width:12px;height:12px;margin-right:4px;vertical-align:-1px}
 .article-row.is-finished .row-copy>span{color:#bdbcb7}
 .continue-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.continue-track{flex:none}
@@ -222,6 +222,12 @@ html{scrollbar-gutter:stable}
 .voice-catalog-row:has(+ .voice-group){border-bottom:0}
 /* A small dot under the provider you're listening with */
 .voice-provider{position:relative}
+/* Play an article straight from its row, beside the ··· */
+.article-row>.row-play{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;flex:none;border-radius:50%;color:var(--muted)}
+.article-row>.row-play .icon{width:18px;height:18px}
+.article-row>.row-play:hover,.article-row>.row-play.on{color:var(--text)}
+.queued .article-row>.row-play{display:inline-flex}
+@media(max-width:480px){.article-row>.row-play{width:30px;margin-right:-4px}.article-row>.row-play .icon{width:16px;height:16px}}
 .voice-provider.playing::after{content:"";position:absolute;left:50%;bottom:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#b9c8b3}
 .voice-provider.playing.active::after{background:#5f7a58}
 .voice-fav.on{color:#f0eee7}
