@@ -162,4 +162,13 @@
 .row-done{display:inline-flex;align-items:center;gap:4px;color:#b9c8b3}
 .row-done .icon{width:12px;height:12px}
 .article-row.is-finished .row-copy>span{color:#bdbcb7}
-.continue-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.continue-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.continue-track{flex:none}
+/* Now-playing bar on every other page: same cream play button and progress line as the full player */
+.mini.mini-now{position:relative;overflow:hidden;padding:8px 10px 8px 8px}
+.mini-now .mini-open{flex:1;min-width:0}
+.mini-now .mini-play{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--cream);color:#202323}
+.mini-now .mini-play:hover{background:#fff}
+.mini-now .mini-play .icon{width:18px;height:18px}
+.in-progress-list{margin-bottom:34px}
+/* Pen-and-ink covers: printed on warm paper and shown whole, instead of a stark white crop */
+.art.art-illustration{background-color:#e8e4d8;background-blend-mode:multiply;background-size:contain;background-repeat:no-repeat;background-position:center;background-origin:content-box;padding:7%}
