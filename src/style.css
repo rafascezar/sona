@@ -62,7 +62,8 @@
 .drag-handle:focus-visible{outline:2px solid #ffffff80;outline-offset:1px}
 @media(prefers-reduced-motion:reduce){.queue-list .queued{transition:none}}
 @media(max-width:480px){.queue-list .queue-order{display:none}.drag-handle{width:28px}}
-.queued [data-action="queue-actions"]{display:none}@media(max-width:480px){.queued [data-action="play-id"],.queued [data-action="dequeue"]{display:none}.queued [data-action="queue-actions"]{display:inline-flex;width:40px;height:40px}.queued .row-copy>span{font-size:13px}}
+/* Queue rows use the same ··· menu as Library rows, on desktop and phone */
+.queued [data-action="play-id"],.queued [data-action="dequeue"]{display:none}.queued [data-action="queue-actions"]{display:inline-flex;width:40px;height:40px}@media(max-width:480px){.queued .row-copy>span{font-size:13px}}
 .topbar .page-title{font:600 34px/1.1 Manrope,sans-serif;letter-spacing:-1.2px;margin:0;flex:1;min-width:0}
 .topbar-actions{display:flex;gap:8px;margin-left:auto}
 .topbar-actions .icon-button{width:44px;height:44px}
@@ -204,6 +205,14 @@ html{scrollbar-gutter:stable}
 .voice-provider.active{background:var(--cream);color:#202223;font-weight:600}
 /* One icon button: 40px, no fill, soft hover */
 .voice-preview,.voice-fav{width:40px;height:40px;background:none}
-.icon-button:hover,.voice-preview:hover,.voice-fav:hover{background:#ffffff12}
+.icon-button:hover{background:#ffffff12}
+/* Voice rows: no hover or touch boxes; the heart fills solid when it's a favourite */
+.voice-pick,.voice-pick:hover,.voice-pick:active,.voice-preview:hover,.voice-preview:active,.voice-fav:hover,.voice-fav:active{background:none}
+.voice-pick,.voice-preview,.voice-fav{-webkit-tap-highlight-color:transparent}
+.voice-pick:focus:not(:focus-visible){outline:none}
+.voice-fav.on{color:#f0eee7}
+.voice-fav.on svg{fill:currentColor;stroke:currentColor}
+.voice-fav svg{transition:transform .18s cubic-bezier(.2,.7,.2,1)}
+.voice-fav:active svg{transform:scale(.86)}
 /* Queue's current article uses the Library card; give it the same breathing room */
 .view-queue .continue{margin:4px 0 28px}
