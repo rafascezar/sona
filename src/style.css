@@ -212,6 +212,9 @@ html{scrollbar-gutter:stable}
 .voice-catalog{grid-template-columns:minmax(0,1fr)}.voice-catalog-row{min-width:0}
 /* The tick always keeps its space, so choosing a voice never rewraps names and shifts rows */
 .voice-check.off{visibility:hidden}
+/* Quiet section labels in the voice list */
+.voice-group{margin:26px 0 2px;font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0}
+.voice-group:first-child{margin-top:8px}
 .voice-fav.on{color:#f0eee7}
 .voice-fav.on svg{fill:currentColor;stroke:currentColor}
 .voice-fav svg{transition:transform .18s cubic-bezier(.2,.7,.2,1)}
