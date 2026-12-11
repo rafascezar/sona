@@ -258,3 +258,21 @@ html{scrollbar-gutter:stable}
 @media(max-width:480px){.chip.voice-fav-filter{width:45px;padding:0;justify-content:center}.voice-fav-filter span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 /* Queue's current article uses the Library card; give it the same breathing room */
 .view-queue .continue{margin:4px 0 28px}
+
+/* Swipe to remove from Up next */
+.queue-list .queued{touch-action:pan-y;overflow:hidden}
+.queue-list .queued::before{content:"Remove";position:absolute;top:0;bottom:0;right:0;width:var(--swipe,0px);overflow:hidden;white-space:nowrap;display:flex;align-items:center;justify-content:flex-end;padding-right:22px;background:#3a2422;color:#e8b4ab;font-size:13px;font-weight:500;opacity:0;transition:background .15s,color .15s}
+.queue-list .queued.swiping::before{opacity:1}
+.queue-list .queued.swipe-armed::before{background:#a8483d;color:#fff}
+.queue-list.is-dragging .queued{overflow:visible}
+/* Toast undo */
+#toast.has-undo{display:flex;align-items:center;gap:16px;padding-right:10px;pointer-events:auto}
+#toast:not(.show){pointer-events:none}
+.toast-undo{background:none;border:0;padding:6px 10px;border-radius:10px;font:inherit;font-weight:600;color:#282b29;text-decoration:underline;text-underline-offset:3px}
+/* Queue count */
+.nav-icon{position:relative;display:inline-flex}
+.nav-count{position:absolute;top:-6px;left:13px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#f0eee7;color:#171819;font-size:10px;font-weight:600;line-height:16px;text-align:center}
+.sidebar-count{margin-left:auto;font-size:12px;font-weight:500;color:var(--muted)}
+/* Two-line option */
+.option-stack{display:flex;flex-direction:column;align-items:flex-start;min-width:0;text-align:left}
+.option-stack small{font-size:12px;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
