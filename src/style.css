@@ -286,3 +286,10 @@ html{scrollbar-gutter:stable}
 .reader-next-copy strong{font-size:16px;font-weight:600;line-height:1.3;color:var(--text);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .reader-next-copy small{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .reader-next-card .round-play{flex:none}
+
+/* Swipe a Library row right to add it to Up next */
+.article-row[data-id]{touch-action:pan-y}
+.article-row.lib-swiping{position:relative;overflow:hidden}
+.article-row.lib-swiping::before{content:attr(data-swipe-label);position:absolute;top:0;bottom:0;left:0;width:var(--swipe,0px);display:flex;align-items:center;padding-left:20px;overflow:hidden;white-space:nowrap;background:#26302a;color:#b9c8b3;font-size:13px;font-weight:500;transition:background .15s,color .15s}
+.article-row.lib-swiping.swipe-armed::before{background:#5f7a58;color:#fff}
+.article-row.lib-swiping.swipe-blocked::before{background:#ffffff0d;color:var(--muted)}

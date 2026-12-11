@@ -10,7 +10,7 @@ The current app uses the original vanilla JavaScript interface, bundled into a C
 - Paste text or upload TXT, Markdown, HTML, and text-based PDF files.
 - Save articles, reading positions, finished states, bookmarks, and a listening queue.
 - Listen with browser voices or supported cloud narration providers.
-- Follow sentence-level read-along highlighting and use seek, skip, speed, timer, and autoplay controls.
+- Follow sentence-level read-along highlighting and use seek, skip, speed, and autoplay controls.
 - Sync a private library across devices with conflict-aware snapshots.
 - Import and export library backups as JSON.
 - Use responsive layouts on desktop and mobile.
