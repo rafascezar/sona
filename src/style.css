@@ -149,3 +149,10 @@
 .view-player .sentence.spoken{background:#f0eee724;color:#fffdf7;box-shadow:inset 0 -2px 0 #f0eee75c}
 @media(max-width:800px){.view-player .playback-dock{width:calc(100% - 40px)}}
 @media(max-width:480px){.mini.mini-transport{padding:10px 10px 8px}.mini-voice-name{display:none}.mini-transport button.mini-voice{padding:0 6px}.dock-center{gap:8px}}
+/* Player header: the cover already names the article, so the bar title waits until you scroll past it */
+.reader-title{opacity:0;transform:translateY(6px);transition:opacity .25s ease,transform .25s cubic-bezier(.2,.7,.2,1);pointer-events:none}
+.reader-header.scrolled .reader-title{opacity:1;transform:none;pointer-events:auto}
+@media(prefers-reduced-motion:reduce){.reader-title{transition:none;transform:none}}
+/* Local-only is a calm state: muted dot, not a warning */
+.sync-line:not(.warn) i{background:#b9c8b3}
+.sync-line.local i{background:#8a8d8f;box-shadow:0 0 0 3px #8a8d8f22}

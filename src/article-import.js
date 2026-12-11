@@ -1,4 +1,4 @@
-import {classify,validArticle} from './core.js';
+import {blockText,classify,repairJoins,validArticle} from './core.js';
 
 const MAX_FILE_SIZE=15*1024*1024;
 const MAX_TEXT_LENGTH=150000;
@@ -48,7 +48,7 @@ async function readHtml(file,Parser){
   if(typeof Parser!=='function')throw new Error('HTML import is not supported in this browser. Try Paste text.');
   const document=new Parser().parseFromString(await file.text(),'text/html');
   document.querySelectorAll('script,style,nav,header,footer').forEach(node=>node.remove());
-  return String((document.querySelector('article,main')||document.body)?.textContent||'').trim();
+  return repairJoins(blockText(document.querySelector('article,main')||document.body)).trim();
 }
 
 export async function prepareArticleImport(command,{fetch:fetchImpl=globalThis.fetch,DOMParser:Parser=globalThis.DOMParser,loadPdf}={}){
