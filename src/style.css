@@ -171,6 +171,21 @@
 .mini-now .mini-play .icon{width:18px;height:18px}
 .playback-dock:has(.mini-now):before{content:'';position:absolute;left:-60px;right:-60px;top:-48px;bottom:-18px;background:linear-gradient(#17181900,var(--bg) 52px);z-index:-1;pointer-events:none}
 @media(min-width:801px){.main:has(.mini-now){padding-bottom:140px}}
+/* Speed: a small popover right above the speed pill */
+.speed-pop{position:absolute;right:6px;bottom:calc(100% + 10px);z-index:12;width:232px;padding:12px;border:1px solid #ffffff20;border-radius:20px;background:#393a3af5;backdrop-filter:blur(28px);box-shadow:0 14px 40px #0006;transform-origin:bottom right;animation:speed-in .16s cubic-bezier(.2,.7,.2,1)}
+.speed-pop-label{display:block;margin:0 4px 8px;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.speed-pop-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.speed-pop-grid button{height:36px;padding:0;border:0;border-radius:12px;background:#ffffff0f;color:var(--text);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.speed-pop-grid button:hover{background:#ffffff1f}
+.speed-pop-grid button.on{background:var(--cream);color:#202323}
+.mini-rate.open{background:#ffffff1f!important}
+@keyframes speed-in{from{opacity:0;transform:translateY(4px) scale(.97)}}
+@media(prefers-reduced-motion:reduce){.speed-pop{animation:none}}/* Title area opens the reader: chevron + press state */
+.mini-now .mini-open{position:relative;margin:-4px 0 -4px -4px;padding:4px 8px 4px 4px;border-radius:16px;transition:background-color .15s ease}
+.mini-now .mini-open:hover{background:#ffffff0d}
+.mini-now .mini-open:active{background:#ffffff17}
+.mini-open-hint{display:grid;place-items:center;flex:none;width:22px;height:22px;margin:0 -4px 0 -2px;color:var(--muted);font-style:normal}
+.mini-open-hint .icon{width:16px;height:16px;transform:rotate(180deg)}
 .mini-controls{display:flex;align-items:center;gap:2px;flex:none}
 .mini-now button.mini-skip{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none;color:var(--text)}
 .mini-now button.mini-skip .skip-icon{width:24px;height:24px}
