@@ -212,6 +212,10 @@ html{scrollbar-gutter:stable}
 .voice-catalog{grid-template-columns:minmax(0,1fr)}.voice-catalog-row{min-width:0}
 /* The tick always keeps its space, so choosing a voice never rewraps names and shifts rows */
 .voice-check.off{visibility:hidden}
+/* The tick sits on the orb's corner, so names get the full width */
+.voice-pick{position:relative}
+.voice-pick .voice-check{position:absolute;left:36px;top:calc(50% + 8px);width:20px;height:20px;padding:3px;border-radius:50%;background:#f0eee7;color:#171819;stroke-width:2.6;box-shadow:0 0 0 2px var(--bg,#171819)}
+.voice-pick .voice-check.off{display:none}
 /* Quiet section labels in the voice list */
 .voice-group{margin:14px 0 0;font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0}
 .voice-group:first-child{margin-top:8px}
