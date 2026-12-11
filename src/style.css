@@ -214,5 +214,12 @@ html{scrollbar-gutter:stable}
 .voice-fav.on svg{fill:currentColor;stroke:currentColor}
 .voice-fav svg{transition:transform .18s cubic-bezier(.2,.7,.2,1)}
 .voice-fav:active svg{transform:scale(.86)}
+/* Search + Favourites filter share one row */
+.voice-tools{display:flex;align-items:center;gap:10px;margin:15px 0 8px}
+.voice-tools .voice-search{flex:1;min-width:0;margin:0}
+.chip.voice-fav-filter{flex:none;height:45px;gap:8px;padding:0 16px;border-radius:14px;font-size:12px}
+.voice-fav-filter svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+.voice-fav-filter.on svg{fill:currentColor}
+@media(max-width:480px){.chip.voice-fav-filter{width:45px;padding:0;justify-content:center}.voice-fav-filter span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 /* Queue's current article uses the Library card; give it the same breathing room */
 .view-queue .continue{margin:4px 0 28px}
