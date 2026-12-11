@@ -1,4 +1,7 @@
 name = "sona"
+workers_dev = true
+preview_urls = false
+no_bundle = true
 main = "dist/server/index.js"
 compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
@@ -15,8 +18,8 @@ bucket_name = "sona-library"
 AZURE_TTS_REGION = "eastus"
 # Sign-in: put the site behind Cloudflare Access, then set these two so Sona
 # can verify who is asking. Find both in Zero Trust → Access → Applications.
-# CF_ACCESS_TEAM_DOMAIN = "your-team.cloudflareaccess.com"
-# CF_ACCESS_AUD = "application-audience-tag"
+CF_ACCESS_TEAM_DOMAIN = "still-tooth-838f.cloudflareaccess.com"
+CF_ACCESS_AUD = "4ee7940c27d6a74ef74dd91ad8f4d9f4ade92d91f876e62fe9b6a33027fc0a5e"
 #
 # Personal use only, with the whole site behind Access: treat every request as one owner.
 # SONA_SINGLE_USER = "1"

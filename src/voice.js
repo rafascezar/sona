@@ -231,7 +231,7 @@ export async function voiceRoute(request, env, ctx, {prefix, store, url}) {
       status[id] = {ready: !!(user || app), source: user ? 'user' : app ? 'app' : null, hasAppKey: !!app, hasUserKey: !!user};
       if (id === 'azure') status[id].region = (user || app)?.region || null;
     }
-    return json({providers: status, storage: env.BUCKET ? 'persistent' : 'memory'});
+    return json({providers: status, storage: env.BUCKET ? 'persistent' : 'memory', singleOwner: env.SONA_SINGLE_USER === '1'});
   }
 
   if (path === '/api/voice/voices' && method === 'GET') {
