@@ -119,9 +119,13 @@
 .voice-preview:hover{background:#ffffff18}
 .voice-preview .icon{width:16px;height:16px}
 @keyframes play-pulse{0%{box-shadow:0 0 0 0 #f0eee7a6}70%{box-shadow:0 0 0 12px #f0eee700}100%{box-shadow:0 0 0 0 #f0eee700}}
-[data-action="toggle"].is-loading{animation:play-pulse 1.2s cubic-bezier(.2,.7,.2,1) infinite;border-radius:50%}
+/* While cloud audio is prepared, the tapped play button wears a spinning ring */
+@keyframes play-spin{to{transform:rotate(360deg)}}
+[data-action="toggle"].is-loading,.row-play.is-loading{position:relative;border-radius:50%;overflow:visible}
+[data-action="toggle"].is-loading::after,.row-play.is-loading::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #f0eee71f;border-top-color:#f0eee7;animation:play-spin .8s linear infinite;pointer-events:none}
+.row-play.is-loading::after{inset:4px}
 .mini .icon-button.is-loading{background:#ffffff14}
-@media(prefers-reduced-motion:reduce){[data-action="toggle"].is-loading{animation:none;box-shadow:0 0 0 3px #f0eee766}}
+@media(prefers-reduced-motion:reduce){[data-action="toggle"].is-loading::after,.row-play.is-loading::after{animation:none;border-color:#f0eee766}}
 /* Player play bar: scrubber with times, then voice · skips · play · speed */
 .view-player .playback-dock{width:560px}
 .view-player .playback-dock:before{content:'';position:absolute;left:-60px;right:-60px;top:-56px;bottom:-18px;background:linear-gradient(#17181900,var(--bg) 60px);z-index:-1;pointer-events:none}
