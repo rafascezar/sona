@@ -159,8 +159,8 @@
 /* Library rows: where you left off, at a glance */
 .row-track{display:block;width:min(160px,60%);height:3px;margin-top:9px;border-radius:2px;background:#ffffff1a;overflow:hidden}
 .row-track i{display:block;height:100%;border-radius:inherit;background:var(--cream)}
-.row-done{display:inline-flex;align-items:center;gap:4px;color:#b9c8b3}
-.row-done .icon{width:12px;height:12px}
+.row-done{display:inline;font:inherit;color:#b9c8b3}
+.row-done .icon{display:inline-block;width:12px;height:12px;margin-right:4px;vertical-align:-1px}
 .article-row.is-finished .row-copy>span{color:#bdbcb7}
 .continue-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.continue-track{flex:none}
 /* Now-playing bar on every other page: same cream play button and progress line as the full player */
