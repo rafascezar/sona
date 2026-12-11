@@ -58,7 +58,7 @@
 .queue-list.is-dragging{user-select:none}
 .drag-handle{display:grid;place-items:center;flex:none;width:32px;height:44px;margin-right:-4px;border-radius:10px;background:none;color:#7d8183;cursor:grab;touch-action:none}
 .drag-handle svg{width:10px;height:16px;fill:currentColor}
-.drag-handle:hover,.drag-handle:focus-visible{color:var(--text);background:#ffffff0d}
+.drag-handle:hover,.drag-handle:focus-visible{color:var(--text);background:none}
 .drag-handle:focus-visible{outline:2px solid #ffffff80;outline-offset:1px}
 @media(prefers-reduced-motion:reduce){.queue-list .queued{transition:none}}
 @media(max-width:480px){.queue-list .queue-order{display:none}.drag-handle{width:28px}}
