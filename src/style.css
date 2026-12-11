@@ -210,6 +210,8 @@ html{scrollbar-gutter:stable}
 .voice-pick,.voice-preview,.voice-fav{-webkit-tap-highlight-color:transparent}
 .voice-pick:focus:not(:focus-visible){outline:none}
 .voice-catalog{grid-template-columns:minmax(0,1fr)}.voice-catalog-row{min-width:0}
+/* The tick always keeps its space, so choosing a voice never rewraps names and shifts rows */
+.voice-check.off{visibility:hidden}
 .voice-fav.on{color:#f0eee7}
 .voice-fav.on svg{fill:currentColor;stroke:currentColor}
 .voice-fav svg{transition:transform .18s cubic-bezier(.2,.7,.2,1)}
