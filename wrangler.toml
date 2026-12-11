@@ -22,7 +22,7 @@ CF_ACCESS_TEAM_DOMAIN = "still-tooth-838f.cloudflareaccess.com"
 CF_ACCESS_AUD = "4ee7940c27d6a74ef74dd91ad8f4d9f4ade92d91f876e62fe9b6a33027fc0a5e"
 #
 # Personal use only, with the whole site behind Access: treat every request as one owner.
-# SONA_SINGLE_USER = "1"
+SONA_SINGLE_USER = "1"
 
 # App voice keys are secrets, never vars:
 #   wrangler secret put GOOGLE_TTS_API_KEY

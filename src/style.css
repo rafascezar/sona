@@ -120,3 +120,32 @@
 [data-action="toggle"].is-loading{animation:play-pulse 1.2s cubic-bezier(.2,.7,.2,1) infinite;border-radius:50%}
 .mini .icon-button.is-loading{background:#ffffff14}
 @media(prefers-reduced-motion:reduce){[data-action="toggle"].is-loading{animation:none;box-shadow:0 0 0 3px #f0eee766}}
+/* Player play bar: scrubber with times, then voice · skips · play · speed */
+.view-player .playback-dock{width:560px}
+.view-player .playback-dock:before{content:'';position:absolute;left:-60px;right:-60px;top:-56px;bottom:-18px;background:linear-gradient(#17181900,var(--bg) 60px);z-index:-1;pointer-events:none}
+.mini.mini-transport{display:block;overflow:visible;padding:12px 14px 10px;border-radius:24px}
+.dock-seek{display:flex;align-items:center;gap:12px;padding:0 4px;font-size:11px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.dock-seek span{flex:none;min-width:34px}.dock-seek span:last-child{text-align:right}
+#seek{flex:1;-webkit-appearance:none;appearance:none;height:16px;margin:0;background:none;cursor:pointer;--p:0%}
+#seek::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--cream) var(--p),#ffffff26 var(--p))}
+#seek::-moz-range-track{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--cream) var(--p),#ffffff26 var(--p))}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;margin-top:-4px;border-radius:50%;background:var(--cream);transform:scale(0);transition:transform .15s ease}
+#seek::-moz-range-thumb{width:11px;height:11px;border:0;border-radius:50%;background:var(--cream);transform:scale(0);transition:transform .15s ease}
+.dock-seek:hover #seek::-webkit-slider-thumb,#seek:focus-visible::-webkit-slider-thumb{transform:scale(1)}
+.dock-seek:hover #seek::-moz-range-thumb,#seek:focus-visible::-moz-range-thumb{transform:scale(1)}
+.dock-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:6px}
+.dock-center{display:flex;align-items:center;gap:14px}
+.mini-transport button.mini-voice{justify-self:start;display:flex;align-items:center;gap:9px;min-width:0;max-width:100%;height:40px;padding:0 12px 0 6px;border-radius:20px;background:none;color:var(--text);font-size:12.5px;font-weight:500}
+.mini-transport button.mini-voice:hover,.mini-transport button.mini-skip:hover,.mini-transport button.mini-rate:hover{background:#ffffff12}
+.mini-voice-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini-transport button.mini-skip{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;background:none;color:var(--text)}
+.skip-icon{width:26px;height:26px}.skip-icon text{font-family:inherit;font-size:9.5px;font-weight:600;fill:currentColor;stroke:none}
+.mini-transport button.mini-play{width:52px;height:52px;border-radius:50%;background:var(--cream);color:#202323;display:grid;place-items:center;padding:0}
+.mini-transport button.mini-rate{justify-self:end;height:34px;min-width:46px;padding:0 12px;border:1px solid #ffffff1f;border-radius:17px;background:none;color:var(--text);font-size:12.5px;font-weight:600}
+.mini-transport .follow-chip{position:absolute;left:50%;top:-50px;transform:translateX(-50%);height:34px;min-height:0;padding:0 16px;border:1px solid #ffffff20;border-radius:17px;background:#393a3af0;backdrop-filter:blur(20px);color:var(--text);font-size:12.5px;font-weight:500;box-shadow:0 6px 24px #0004;white-space:nowrap}
+.follow-chip[hidden]{display:none}
+/* Read-along: what's been read steps back, the spoken sentence steps forward */
+.view-player .sentence.read{color:#8d8c87}
+.view-player .sentence.spoken{background:#f0eee724;color:#fffdf7;box-shadow:inset 0 -2px 0 #f0eee75c}
+@media(max-width:800px){.view-player .playback-dock{width:calc(100% - 40px)}}
+@media(max-width:480px){.mini.mini-transport{padding:10px 10px 8px}.mini-voice-name{display:none}.mini-transport button.mini-voice{padding:0 6px}.dock-center{gap:8px}}
