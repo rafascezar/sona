@@ -156,3 +156,10 @@
 /* Local-only is a calm state: muted dot, not a warning */
 .sync-line:not(.warn) i{background:#b9c8b3}
 .sync-line.local i{background:#8a8d8f;box-shadow:0 0 0 3px #8a8d8f22}
+/* Library rows: where you left off, at a glance */
+.row-track{display:block;width:min(160px,60%);height:3px;margin-top:9px;border-radius:2px;background:#ffffff1a;overflow:hidden}
+.row-track i{display:block;height:100%;border-radius:inherit;background:var(--cream)}
+.row-done{display:inline-flex;align-items:center;gap:4px;color:#b9c8b3}
+.row-done .icon{width:12px;height:12px}
+.article-row.is-finished .row-copy>span{color:#bdbcb7}
+.continue-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
