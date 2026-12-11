@@ -212,6 +212,8 @@ html{scrollbar-gutter:stable}
 .voice-catalog{grid-template-columns:minmax(0,1fr)}.voice-catalog-row{min-width:0}
 /* The tick always keeps its space, so choosing a voice never rewraps names and shifts rows */
 .voice-check.off{visibility:hidden}
+/* Tick sits right after the name; its negative margin gives it zero line width, so names never rewrap when you choose */
+.voice-copy strong .voice-check{display:inline-block;width:17px;height:17px;vertical-align:-3px;margin:0 -24px 0 7px;stroke-width:2}
 /* Quiet section labels in the voice list */
 .voice-group{margin:14px 0 0;font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0}
 .voice-group:first-child{margin-top:8px}
