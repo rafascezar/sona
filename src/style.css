@@ -216,8 +216,6 @@ html{scrollbar-gutter:stable}
 .voice-pick{position:relative}
 .voice-pick .voice-check{position:absolute;left:36px;top:calc(50% + 8px);width:20px;height:20px;padding:3px;border-radius:50%;background:#f0eee7;color:#171819;stroke-width:2.6;box-shadow:0 0 0 2px var(--bg,#171819)}
 .voice-pick .voice-check.off{display:none}
-/* Favourites wear a small heart on the orb's top corner; follows the heart button live */
-.voice-catalog-row:has(.voice-fav.on) .voice-pick::after{content:"";position:absolute;left:38px;top:calc(50% - 28px);width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 2px var(--bg,#171819);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23f0eee7'/%3E%3Cpath d='M12 18.2s-6-3.7-6-8A3.3 3.3 0 0 1 12 8.3a3.3 3.3 0 0 1 6 1.9c0 4.3-6 8-6 8z' fill='%23171819'/%3E%3C/svg%3E") center/cover no-repeat;pointer-events:none}
 /* Quiet section labels in the voice list */
 .voice-group{margin:14px 0 0;font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0}
 .voice-group:first-child{margin-top:8px}
