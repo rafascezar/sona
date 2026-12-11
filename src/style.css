@@ -230,6 +230,10 @@ html{scrollbar-gutter:stable}
 .article-row>.row-play{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;flex:none;border-radius:50%;color:var(--muted)}
 .article-row>.row-play .icon{width:18px;height:18px}
 .article-row>.row-play:hover,.article-row>.row-play.on{color:var(--text)}
+/* The playing article's row: cream pause button and a full-strength title */
+.article-row.is-playing>.row-play{width:32px;height:32px;margin:0 4px;background:#f0eee7;color:#171819}
+.article-row.is-playing>.row-play:hover{background:#f0eee7;color:#171819}
+.article-row.is-playing .row-copy strong,.article-row.is-playing .row-copy>span{color:#f0eee7;opacity:1}
 .queued .article-row>.row-play{display:inline-flex}
 @media(max-width:480px){.article-row>.row-play{width:30px;margin-right:-4px}.article-row>.row-play .icon{width:16px;height:16px}}
 .voice-provider.playing::after{content:"";position:absolute;left:50%;bottom:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#b9c8b3}
