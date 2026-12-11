@@ -215,6 +215,7 @@ html{scrollbar-gutter:stable}
 /* Quiet section labels in the voice list */
 .voice-group{margin:14px 0 0;font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0}
 .voice-group:first-child{margin-top:8px}
+.voice-catalog-row:has(+ .voice-group){border-bottom:0}
 .voice-fav.on{color:#f0eee7}
 .voice-fav.on svg{fill:currentColor;stroke:currentColor}
 .voice-fav svg{transition:transform .18s cubic-bezier(.2,.7,.2,1)}
