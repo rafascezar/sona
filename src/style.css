@@ -231,6 +231,12 @@ html{scrollbar-gutter:stable}
 .article-row>.row-play .icon{width:18px;height:18px}
 .article-row>.row-play:hover,.article-row>.row-play.on{color:var(--text)}
 /* The playing article's row: cream pause button and a full-strength title */
+/* Finished starts closed: the heading is a quiet toggle with a chevron */
+.finished-toggle{width:100%;padding-left:0;padding-right:0;border-radius:0;background:none;border-left:0;border-right:0;border-top:0;color:var(--text);text-align:left;font:inherit;cursor:pointer}
+.finished-toggle:hover,.finished-toggle:active{background:none}
+.finished-toggle .icon{width:20px;height:20px;color:var(--muted);transition:transform .2s ease}
+.finished-toggle.open .icon{transform:rotate(180deg)}
+.finished-toggle:not(.open){border-bottom-color:transparent}
 .article-row.is-playing>.row-play{width:32px;height:32px;margin:0 4px;background:#f0eee7;color:#171819}
 .article-row.is-playing>.row-play:hover{background:#f0eee7;color:#171819}
 .article-row.is-playing .row-copy strong,.article-row.is-playing .row-copy>span{color:#f0eee7;opacity:1}
