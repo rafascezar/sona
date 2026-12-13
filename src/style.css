@@ -314,3 +314,12 @@ a.reader-source:hover{text-decoration:underline;text-underline-offset:3px}
 button.reader-source{background:none;border:0;padding:4px 8px;cursor:pointer;font-family:inherit}
 button.reader-source:hover{text-decoration:underline;text-underline-offset:3px}
 .source-original{margin-top:6px;border-top:1px solid var(--line,#ffffff14)}
+
+/* Up next lives in Library and in the reader sheet */
+.chip-count{margin-left:4px;opacity:.6;font-variant-numeric:tabular-nums}
+.to-listen-list+.toggle-row,.queue-list+.toggle-row{margin-top:24px}
+.queue-sheet .modal-intro{margin:-4px 0 8px}
+.queue-sheet .queue-list{margin:0 -4px}
+.queue-sheet .toggle-row{margin-top:16px}
+.queue-sheet .queue-list .queued,.queue-sheet .queue-list.is-dragging .queued.dragging{background:#242627}
+.queue-sheet .queue-list{margin:0}
