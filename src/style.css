@@ -304,3 +304,10 @@ html{scrollbar-gutter:stable}
 a.reader-source:hover{text-decoration:underline;text-underline-offset:3px}
 .reader-source{margin:20px auto 0}
 .reader-cover .reader-source+h1{margin-top:10px}
+
+/* Byline links to more by the author */
+.byline-link{display:block;margin-left:auto;margin-right:auto;padding:4px 8px;background:none;border:0;font:inherit;cursor:pointer}
+.byline-link:hover{color:var(--text)}
+.byline-more{color:#b9c8b3}
+.author-list{margin-top:4px}
+.author-list .article-row:last-child{border-bottom:0}
