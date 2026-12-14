@@ -19,6 +19,8 @@ export function publicationGroups(articles,currentId,{min=3,max=3,per=10}={}){co
 export function writerGroups(articles,{min=2,least=2,max=12}={}){const groups=new Map();for(const a of articles){const k=key(a.author);if(!k)continue;if(!groups.has(k))groups.set(k,{name:a.author.trim(),count:0,latest:null});const g=groups.get(k);g.count++;if(!g.latest||(a.added||0)>(g.latest.added||0))g.latest=a}const list=[...groups.values()].filter(g=>g.count>=min).sort((a,b)=>b.count-a.count||(b.latest.added||0)-(a.latest.added||0)).slice(0,max);return list.length>=least?list:[]}
 // Unstarted articles that fit a short gap, shortest first; shown only when there are at least `min`.
 export function quickListens(articles,currentId,minutesOf,{limit=5,min=3,per=10}={}){const list=articles.filter(a=>!a.finished&&a.id!==currentId&&!((a.position||0)>0)&&minutesOf(a)<=limit).sort((a,b)=>minutesOf(a)-minutesOf(b)||newest(a,b));return list.length>=min?list.slice(0,per):[]}
+// Shelves further down drop cards an earlier shelf already shows; a shelf left with fewer than `min` cards is skipped.
+export function withoutRepeats(groups,shownIds,{min=3}={}){const shown=new Set(shownIds);const out=[];for(const g of groups){const items=g.items.filter(a=>!shown.has(a.id));if(items.length<min)continue;items.forEach(a=>shown.add(a.id));out.push({...g,items})}return out}
 export function clamp(n,min,max){return Math.min(max,Math.max(min,n))}
 export function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 export function validArticle(data){return typeof data?.title==='string'&&typeof data?.text==='string'&&data.text.trim().length>0}

@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {publicationGroups, writerGroups, quickListens} from '../src/core.js';
+import {publicationGroups, writerGroups, quickListens, withoutRepeats} from '../src/core.js';
+
+test('later shelves drop cards already shown, and vanish below three', () => {
+  const g = (name, ids) => ({name, items: ids.map(id => ({id}))});
+  const out = withoutRepeats([g('Compact', ['1', '2', '3', '4', '5']), g('Atlantic', ['6', '7', '8', '9']), g('Wired', ['6', '7', '10'])], ['1', '2', '3']);
+  assert.deepEqual(out.map(x => [x.name, x.items.map(i => i.id)]), [['Atlantic', ['6', '7', '8', '9']]]);
+});
 
 const a = (id, o = {}) => ({id, title: id, text: 'x', added: Number(id.replace(/\D/g, '')) || 0, ...o});
 
