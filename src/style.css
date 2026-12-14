@@ -348,3 +348,25 @@ button.reader-source:hover{text-decoration:underline;text-underline-offset:3px}
 .sync-link{background:none;border:0;padding:6px 0;font:inherit;color:inherit;cursor:pointer;text-align:left}
 .sync-link:hover .cloud-status{color:var(--text)}
 .reader-length{margin:4px 0 0;font-size:12.5px;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+
+/* Import: grouped card like Settings */
+.import-list{max-width:none;border-top:0;margin:8px 0 0;background:#ffffff06;border-radius:19px;overflow:hidden}
+.import-list .settings-title{padding:18px 20px 6px}
+.import-item{border-bottom:0;border-top:1px solid var(--line)}
+.import-list .settings-title+.import-item{border-top:0}
+.import-row{padding:16px 20px;border-radius:0}
+.import-row:hover{background:none}
+.import-row>.icon{width:20px;height:20px;padding:0;background:none;color:var(--muted)}
+.import-item.open .import-row>.icon{background:none;color:var(--text)}
+.import-copy{flex:1;min-width:0}
+.import-copy strong{font-size:15px;font-weight:500}
+.import-copy small{font-size:12.5px;margin-top:3px}
+.import-row>.import-chevron{width:18px;height:18px;color:var(--muted);transition:transform .2s ease}
+.import-item.open .import-chevron{transform:rotate(180deg)}
+.import-item .import-form{max-width:none;padding:0 20px 22px 56px}
+.privacy-note{justify-content:center;text-align:center;max-width:none;margin:20px 0 24px;color:var(--muted)}
+.privacy-note .icon{width:14px;height:14px}
+@media(max-width:480px){.import-item .import-form{padding-left:20px}}
+@media(prefers-reduced-motion:reduce){.import-row>.import-chevron{transition:none}}
+.privacy-note .icon{display:none}
+.privacy-note{padding:0 12px}
