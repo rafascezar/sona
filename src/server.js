@@ -1,7 +1,7 @@
 import {cloudRoute} from './cloud.js';
 import {blockText,repairJoins} from './core.js';
 import {ICONS} from './icons.js';
-const MANIFEST={name:'Sona',short_name:'Sona',description:'Your reading, with room to breathe.',start_url:'/',scope:'/',display:'standalone',orientation:'portrait',background_color:'#171819',theme_color:'#171819',icons:[{src:'/icon-192.png',sizes:'192x192',type:'image/png',purpose:'any maskable'},{src:'/icon-512.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
+const MANIFEST={name:'Sona',short_name:'Sona',description:'Your reading, with room to breathe.',start_url:'/',scope:'/',display:'standalone',orientation:'portrait',background_color:'#242424',theme_color:'#242424',icons:[{src:'/icon-192.png',sizes:'192x192',type:'image/png',purpose:'any maskable'},{src:'/icon-512.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
 import {parseHTML} from 'linkedom';
 import {Readability} from '@mozilla/readability';
 import APP_HTML from './page.html';
