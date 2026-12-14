@@ -370,3 +370,10 @@ button.reader-source:hover{text-decoration:underline;text-underline-offset:3px}
 @media(prefers-reduced-motion:reduce){.import-row>.import-chevron{transition:none}}
 .privacy-note .icon{display:none}
 .privacy-note{padding:0 12px}
+
+.voice-card{background:#ffffff06;border-radius:19px;overflow:hidden;margin:0 0 14px}
+.voice-card .voice-group{margin:0}
+.voice-card .voice-catalog-row{padding-left:14px;padding-right:8px;border-top:1px solid var(--line);border-bottom:0;border-radius:0}
+.voice-card .voice-catalog-row:first-child,.voice-card .settings-title+.voice-catalog-row{border-top:0}
+.voice-catalog-row:hover{background:none}
+.voice-provider-note{background:#ffffff06;border-radius:19px;border-bottom:0;padding:16px 20px;margin-bottom:14px}
