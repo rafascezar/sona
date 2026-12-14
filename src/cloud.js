@@ -22,6 +22,7 @@ export function mergeStates(local, remote) {
     articles: [...map.values()].sort((a, b) => (b.added || 0) - (a.added || 0)),
     queue: [...new Set(recent.queue || [])].filter(id => map.has(id)),
     deleted,
+    voicePace: {...(remote.voicePace || {}), ...(local.voicePace || {})},
     updatedAt: Math.max(local.updatedAt || 0, remote.updatedAt || 0),
   };
 }
@@ -44,6 +45,7 @@ function cleanState(data) {
     googleVoice: text(data.googleVoice),
     azureVoice: text(data.azureVoice),
     favoriteVoices: Array.isArray(data.favoriteVoices) ? data.favoriteVoices.filter(x => typeof x === 'string').slice(0, 200) : [],
+    voicePace: Object.fromEntries(Object.entries(data.voicePace && typeof data.voicePace === 'object' ? data.voicePace : {}).filter(([k, v]) => typeof k === 'string' && k.length <= 300 && Number(v) >= 60 && Number(v) <= 320).slice(0, 200).map(([k, v]) => [k, Math.round(Number(v))])),
     seeded: !!data.seeded,
     autoplay: data.autoplay !== false,
     deleted: data.deleted && typeof data.deleted === 'object' ? data.deleted : {},
