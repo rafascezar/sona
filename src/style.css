@@ -341,3 +341,9 @@ button.reader-source:hover{text-decoration:underline;text-underline-offset:3px}
 .settings-group .settings-title+*{border-top:0}
 @media(max-width:480px){.settings-speeds{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.settings-speeds .chip{justify-content:center;text-align:center}}
 .up-next-total{margin:6px 0 10px;font-size:13px;color:var(--muted)}
+
+/* Active tab: solid icon, like the reference */
+.nav-link.selected .icon,.sidebar-link.active .icon{fill:currentColor;stroke-width:2.2}
+/* Sidebar footer: just the sync status, which opens Settings */
+.sync-link{background:none;border:0;padding:6px 0;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.sync-link:hover .cloud-status{color:var(--text)}
