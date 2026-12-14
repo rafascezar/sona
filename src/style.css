@@ -375,3 +375,8 @@ button.reader-source:hover{text-decoration:underline;text-underline-offset:3px}
 .sheet-group{margin:18px 0 6px;font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0}
 .sheet-group:first-child{margin-top:4px}
 .sheet-group span{opacity:.6;margin-left:2px}
+
+/* Library filters: white pill for the selected one, bright text on grey for the rest */
+.filters .chip{height:34px;padding:0 14px;border-radius:17px;font-size:13px;font-weight:500;background:#ffffff12;color:#ececea}
+.filters .chip.on{background:#fff;color:#151617}
+.filters .chip.on .chip-count{opacity:.55}
