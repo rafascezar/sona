@@ -9,7 +9,7 @@ const BLOCKS='p,h1,h2,h3,h4,h5,h6,li,blockquote,pre,figcaption,dd,dt';
 // Text of an HTML tree, one paragraph per block element.
 export function blockText(root){if(!root)return '';const nodes=Array.from(root.querySelectorAll(BLOCKS)).filter(n=>!n.parentElement?.closest?.(BLOCKS));const parts=nodes.map(n=>String(n.textContent||'').replace(/\s+/g,' ').trim()).filter(Boolean);return parts.length?parts.join('\n\n'):String(root.textContent||'').trim()}
 export function sentences(text){const raw=text.match(/[^.!?]+(?:[.!?]+[”’"']*|$)/g)||[text];const out=[];for(const piece of raw){if(out.length&&joinsNext(out[out.length-1],piece))out[out.length-1]+=piece;else out.push(piece)}return out.map(s=>s.trim()).filter(Boolean)}
-export function duration(text,rate=1){return Math.max(1,Math.ceil(text.trim().split(/\s+/).length/(155*rate)))}
+export function duration(text,rate=1){return Math.max(1,Math.round(text.trim().split(/\s+/).length/(155*rate)))}
 export function clamp(n,min,max){return Math.min(max,Math.max(min,n))}
 export function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 export function validArticle(data){return typeof data?.title==='string'&&typeof data?.text==='string'&&data.text.trim().length>0}
