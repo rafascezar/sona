@@ -447,6 +447,13 @@ button.reader-source:hover{text-decoration:underline;text-underline-offset:3px}
 .shelf-copy .row-queued{margin-left:0;white-space:nowrap}
 .shelf-copy .row-track{width:100%;margin-top:4px}
 .shelf-foot .icon-button{width:28px;height:28px;flex:none;margin:-4px -6px 0 0;color:var(--muted)}
+/* Writers shelf: round portraits (their latest cover), name and count */
+.shelf-writers .shelf-track{grid-auto-columns:120px;gap:18px}
+.writer-open{display:grid;justify-items:center;gap:4px;width:100%;padding:0;background:none;border:0;color:inherit;font:inherit;text-align:center;cursor:pointer}
+.writer-open .writer-art{width:100%;height:auto;aspect-ratio:1;border-radius:50%;margin-bottom:6px}
+.writer-open strong{font-size:13px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.writer-open small{font-size:12px;color:var(--muted)}
+@media(max-width:800px){.shelf-writers .shelf-track{grid-auto-columns:min(28vw,110px);gap:16px}}
 @media(max-width:800px){
 .shelf-track{grid-auto-columns:min(50vw,210px);gap:14px;margin:0 -24px;padding:0 24px 6px;scroll-padding-left:24px}
 .main{overflow-x:clip}
