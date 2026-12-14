@@ -36,11 +36,16 @@ src/
   cloud.js     Private library and narration API routes
   core.js      Shared parsing and reading utilities
   page.html    Application markup
+  publications.js Publication names, sites and logos
   server.js    Cloudflare Worker routes and provider integrations
 public/art/    Approved artwork source
 tests/         Unit and runtime tests
 build.mjs      Worker bundle and asset build
 ```
+
+## Publication logos
+
+Logos live in `src/publications.js`, one entry per publication: its name as Sona shows it, other names, web domains, homepage, a wide `wordmark` and an optional square `icon`. Paste SVG markup (fills of `currentColor` turn white on the dark background) or give an image URL. The wordmark appears above the title in the reader, on that publication's Library shelf and at the top of its sheet; the icon appears in Import's "Your sources". A publication without a logo keeps its name as text, and one without an icon gets a monogram.
 
 More implementation detail is available in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
