@@ -402,6 +402,14 @@ button.reader-source:hover{text-decoration:underline;text-underline-offset:3px}
 }
 .view-player .mini-transport{background:none;border-color:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 
+/* Neutral greys for the floating bars and a sidebar that sits on the page colour */
+.nav{background:#3b3b3bd6}
+.desktop-sidebar{background:var(--bg)}
+/* One selected-chip style everywhere: white pill, dark text (speed chips, filters, speed pop-up) */
+.chip.on,.speed-pop-grid button.on{background:#fff;color:#151617}
+.settings-speeds .chip:not(.on){background:#ffffff12;color:#ececea}
+.voice-connect-panel{background:none;border:0;padding:10px 0 0;border-radius:0}
+
 /* Mini player: cover thumbnail on the left instead of a chevron, as in the reference */
 .mini-now .mini-open-hint{display:none}
 .mini-now .mini-open .art{display:block;width:38px;height:38px;flex:none;border-radius:8px}
