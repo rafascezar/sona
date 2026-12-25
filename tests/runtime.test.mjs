@@ -45,7 +45,7 @@ test('URL importer rejects private targets and invalid origins',async()=>{
 
 test('URL importer extracts readable text and title from real HTML structure',async()=>{
   const saved=globalThis.fetch;
-  globalThis.fetch=async()=>new Response('<html><head><title>A quiet afternoon</title></head><body><nav>Menu</nav><article><h1>A quiet afternoon</h1>'+Array(8).fill('<p>Attention is a kind of generosity. We can make space for what matters by listening, noticing, and learning to move through our days with a little more intention.</p>').join('')+'</article></body></html>',{headers:{'Content-Type':'text/html'}});
+  globalThis.fetch=async()=>new Response('<html><head><title>A quiet afternoon</title><link rel="icon" href="/source-icon.png"><script type="application/ld+json">{"publisher":{"logo":{"url":"https://static.example.com/masthead.svg"}}}</script></head><body><nav>Menu</nav><article><h1>A quiet afternoon</h1><p>Logo text</p>'+Array(8).fill('<p>Attention is a kind of generosity. We can make space for what matters by listening, noticing, and learning to move through our days with a little more intention.</p>').join('')+'</article></body></html>',{headers:{'Content-Type':'text/html'}});
   try{
     const response=await worker.fetch(new Request('https://sona.test/api/import',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:'https://example.com/article'})}));
     const data=await response.json();
@@ -53,5 +53,8 @@ test('URL importer extracts readable text and title from real HTML structure',as
     assert.match(data.title,/quiet afternoon/);
     assert.ok(data.text.length>200);
     assert.ok(!data.text.includes('Menu'));
+    assert.ok(!data.text.includes('Logo text'));
+    assert.equal(data.publisherIcon, 'https://example.com/source-icon.png');
+    assert.equal(data.publisherWordmark, 'https://static.example.com/masthead.svg');
   }finally{globalThis.fetch=saved}
 });

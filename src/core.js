@@ -4,6 +4,9 @@ const TITLE_ABBR=/(?:^|[\s"“‘(])(?:Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|Mt|Gen|Gov|Sen
 const SOFT_ABBR=/(?:^|[\s(])(?:vs|etc|e\.g|i\.e|approx|No|Vol|Inc|Ltd|Co|Corp|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.$/;
 function joinsNext(prev,next){const p=prev.trimEnd(),n=next.trimStart();if(!n)return false;if(/\d\.$/.test(p)&&/^\d/.test(next))return true;if(/[A-Za-z]\.$/.test(p)&&/^[A-Za-z]/.test(next))return true;if(/(?:^|[\s"“‘(])[A-Z]\.$/.test(p))return true;if(TITLE_ABBR.test(p))return true;if((SOFT_ABBR.test(p)||/(?:[A-Z]\.){2,}$/.test(p))&&/^[a-z0-9]/.test(n))return true;return false}
 // Paragraphs glued together by an extractor ("order.Many") get their break back.
+export function cleanPublisherText(text){
+  return String(text||'').replace(/^\s*Logo text(?:[ \t]+|\r?\n+)(?=\S)/i,'');
+}
 export function repairJoins(text){return String(text||'').replace(/([a-zà-ÿ)\]]{2}[.!?][”’"']?)(?=[A-Z“‘"][a-z])/g,'$1\n\n')}
 const BLOCKS='p,h1,h2,h3,h4,h5,h6,li,blockquote,pre,figcaption,dd,dt';
 // Text of an HTML tree, one paragraph per block element.
